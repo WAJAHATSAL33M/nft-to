@@ -3,13 +3,13 @@ const source='/novalove-logo.webp';
 
 // Remove only near-black background pixels from the original brand asset.
 // Keep the original colored lettering and artwork; trim transparent margins.
-let transparentLogo;
-function prepareLogo(){
- if(transparentLogo)return transparentLogo;
- transparentLogo=new Promise((resolve,reject)=>{
+const prepared=new Map();
+function prepareLogo(symbol=false){
+ if(prepared.has(symbol))return prepared.get(symbol);
+ const promise=new Promise((resolve,reject)=>{
   const img=new Image();
   img.onload=()=>{try{
-   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   const canvas=document.createElement('canvas');canvas.width=symbol?Math.round(img.naturalWidth*.241):img.naturalWidth;canvas.height=img.naturalHeight;
    const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
    const data=ctx.getImageData(0,0,w,h),p=data.data;
    let x0=w,y0=h,x1=-1,y1=-1;
@@ -29,10 +29,14 @@ function prepareLogo(){
   }catch(e){reject(e)}};
   img.onerror=reject;img.src=source;
  });
- return transparentLogo;
+ prepared.set(symbol,promise);
+ promise.catch(()=>prepared.delete(symbol));
+ return promise;
 }
 export default function Brand(){
  const [src,setSrc]=useState(null);
  useEffect(()=>{let active=true;prepareLogo().then(v=>{if(active)setSrc(v)}).catch(()=>{});return()=>{active=false}},[]);
  return src?<img className="brand-image brand-transparent" src={src} alt="NovaLoveNFT"/>:<span className="brand-loading" aria-label="NovaLoveNFT">NovaLoveNFT</span>;
 }
+
+export function BrandSymbol({className=''}){const [src,setSrc]=useState(null);useEffect(()=>{let active=true;prepareLogo(true).then(v=>{if(active)setSrc(v)}).catch(()=>{});return()=>{active=false}},[]);return src?<img className={'brand-symbol '+className} src={src} alt="" aria-hidden="true"/>:null;}
