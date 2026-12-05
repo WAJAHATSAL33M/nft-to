@@ -9,6 +9,36 @@ app.use(cors({origin:process.env.CORS_ORIGIN?.split(',')||false}));
 app.use(express.json({limit:'16kb'}));
 const cfg=Object.freeze({name:'NOVA LOVE NFT',mode:'demo',walletNetworks:['USDT-TRON','USDT-BEP-20'],reservation:{min:50,max:150},ads:{enabled:false,provider:null,placements:[],rewardedEnabled:false,frequencyCap:0,consentRequired:true}});
 const catalog=[{id:'rwp-002216',name:'RWP_002216',price:31.38,symbol:'🏛️'},{id:'rwp-013991',name:'RWP_013991',price:144.76,symbol:'🪐'},{id:'rwp-025352',name:'RWP_025352',price:70.52,symbol:'🏺'},{id:'rwp-013496',name:'RWP_013496',price:59.34,symbol:'💎'}];
+// Isolated, non-monetary sandbox sessions. Never use this store as a financial ledger.
+const sessions=new Map();
+function sandbox(req,res,next){
+ const token=req.get('x-demo-session');
+ if(!token||!/^[a-f0-9]{32}$/.test(token))return res.status(400).json({error:'Invalid demo session'});
+ if(!sessions.has(token)){if(sessions.size>=10000)return res.status(503).json({error:'Demo capacity reached'});sessions.set(token,{points:0,lastCheckIn:null,records:[],reservations:[],profile:{name:'Nova Guest'}})}
+ req.demo=sessions.get(token);next();
+}
+app.get('/api/demo/state',sandbox,(req,res)=>res.json(req.demo));
+app.post('/api/demo/check-in',sandbox,(req,res)=>{
+ const day=new Date().toISOString().slice(0,10);
+ if(req.demo.lastCheckIn===day)return res.status(409).json({error:'Already checked in today (UTC)'});
+ req.demo.lastCheckIn=day;req.demo.points+=1;
+ req.demo.records.unshift({text:'Daily check-in — 1 demo point',date:day,type:'Reward'});
+ res.json(req.demo);
+});
+app.post('/api/demo/reserve',sandbox,(req,res)=>{
+ const amount=req.body.amount;
+ if(!Number.isInteger(amount)||amount<cfg.reservation.min||amount>cfg.reservation.max||amount%10!==0)return res.status(400).json({error:'Choose a valid demo reservation amount'});
+ if(req.demo.reservations.length>=100)return res.status(429).json({error:'Demo reservation limit reached'});
+ const date=new Date().toISOString().slice(0,10);
+ req.demo.reservations.push({amount,date,status:'simulation'});
+ req.demo.records.unshift({text:'Reservation simulation — '+amount,date,type:'Reservation'});
+ res.json(req.demo);
+});
+app.post('/api/demo/profile',sandbox,(req,res)=>{
+ const name=typeof req.body.name==='string'?req.body.name.trim():'';
+ if(!name||name.length>60)return res.status(400).json({error:'Enter a display name of 1–60 characters'});
+ req.demo.profile={name};res.json(req.demo);
+});
 app.get('/api/health',(_req,res)=>res.json({ok:true,mode:'demo'}));
 app.get('/api/config',(_req,res)=>res.json(cfg));
 app.get('/api/catalog',(_req,res)=>res.json({items:catalog,source:'illustrative demo data'}));
