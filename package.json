@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "server": "node server/index.js",
     "start": "node server/index.js",
-    "check": "node --check server/index.js"
+    "check": "node --check server/index.js",
+    "test": "node --test tests/api.test.js"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
@@ -17,7 +18,8 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "express": "^4.21.2",
-    "cors": "^2.8.5"
+    "cors": "^2.8.5",
+    "@fontsource-variable/inter": "^5.2.5"
   },
   "devDependencies": {}
 }
