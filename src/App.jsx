@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import Brand from './Brand.jsx';
 import EarnPage from './EarnPage.jsx';
+import StakePage from './StakePage.jsx';
 
 const NAV=['Home','Earn','Stake','Assets','My'];
 const ART=[
@@ -101,8 +102,7 @@ export default function App(){
  <section className="pink-card"><h3><em><Icon name="Quick Access"/></em> Quick Access <button onClick={()=>go('Menu')}>Quick Access ›</button></h3>{shortcuts([['▣','Assets','Assets'],['▤','Earn','Earn'],['⟳','Reserve','Reserve'],['◇','Stake','Stake']])}</section>
  <section className="pink-card"><h3><em><Icon name="Common Functions"/></em> Common Functions</h3>{shortcuts([['♧','Tutorials','Tutorials'],['⚙','Settings','Settings'],['⚒','Mint'],['▧','Collection','Assets']])}</section></div>;
  }
- function stake(){return <><div className="premium-hero"><span>NOVA LOVE · STAKE</span><h2>Staking overview</h2><p>Demo only · No live staking</p><div className="premium-orb">◇</div></div><div className="metrics">{[['Today Earnings','0'],['Cumulative Income','0'],['Team Benefits','0'],['Reservation range','50 – 150'],['Wallet Balance','150'],['Balance for Reservation','100']].map(([n,v])=><Metric key={n} name={n} value={v}/>)}</div><Tabs items={["Today's",'Reserve','Collection']} value={stakeTab} onChange={setStakeTab}/>
- {stakeTab==='Reserve'?reserveContent():stakeTab==='Collection'?listCards(PIECES):<Card><div className="between"><span className="muted">Draw date: not scheduled</span><span className="coin">Preview</span></div><p className="muted">Order No.: DEMO-0001</p><div className="between"><b>Nova Collection</b><Action outline onClick={()=>go('Assets')}>View</Action></div></Card>}</>}
+ function stake(){return <StakePage tab={stakeTab} setTab={setStakeTab} go={go} hideBalance={hideBalance} config={config} reserveAmount={reserveAmount} setReserveAmount={setReserveAmount} onReserve={()=>demoApi('reserve',{amount:reserveAmount})} busy={busy} history={history} collection={listCards(PIECES)}/>}
  function earn(){return <EarnPage go={go} hideBalance={hideBalance} history={history}/>}
  function assets(){return <><Tabs items={['NFT','Art','Collectibles']} value={assetTab} onChange={setAssetTab}/><h3 className="subheading">{assetTab==='NFT'?'NFT Collection':assetTab+' Collection'}</h3>{listCards(assetTab==='NFT'?ART:PIECES)}</>}
  function verify(){return <><Tabs items={['Mission','Points Store','Share & Win']} value={verifyTab} onChange={setVerifyTab}/>{verifyTab==='Mission'?<><Card><div className="between"><b>Daily Check-in</b><span className="coin">◉ {checkIn?1:0}</span></div><p className="muted">Daily check-in progress</p><div className="progress"><i style={{width:checkIn?'14%':'0%'}}/></div><Action onClick={()=>go('Check-in Task')}>Check-in Task</Action></Card>{['Login','Grade A Team Login','Grade B Team Login','Grade C Team Login'].map(x=><LinkRow key={x} name={x} onClick={demo} detail="Forward ›"/>)}</>:verifyTab==='Points Store'?<Card><b>Points Lottery</b><p className="muted">Rewards are disabled until eligibility and payout verification are implemented.</p><Action onClick={demo}>Redeem (demo)</Action></Card>:['Facebook','Instagram','Threads','TikTok','YouTube'].map(x=><LinkRow key={x} name={x} onClick={demo} detail="Join ›"/>)}</>}
