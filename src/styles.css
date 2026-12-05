@@ -80,3 +80,7 @@ html{scrollbar-color:#c98bb8 #f9e5f3;scrollbar-width:thin;scroll-padding-top:66p
 .reference-profile .reference-pills button{min-height:29px}
 @media(min-width:420px){.reference-cube{width:144px;height:98px}.reference-cube.mini-cube{width:75px;height:68px}.reference-income .income-line{min-height:31px}.screenshot-home .reference-wallet{min-height:120px}.reference-group .pink-shortcuts button{min-height:57px}}
 @media(max-width:350px){.reference-wallet .reference-cube{width:89px;height:76px}.reference-cube.mini-cube{display:none}.reference-group .pink-shortcuts button{min-height:48px}}
+
+/* Original reference icon crops, kept in a single transparent sprite. */
+.reference-sprite{display:inline-block!important;flex:none;width:24px;height:24px;background-image:url('/reference-icons.png');background-size:1300% 200%;background-repeat:no-repeat;vertical-align:middle;image-rendering:auto;margin:0!important;padding:0!important}
+.reference-income .income-line em .reference-sprite{width:19px;height:19px}.reference-group h3 em .reference-sprite{width:22px;height:22px}.reference-group .shortcut-icon .reference-sprite{width:25px;height:25px}.stake-nova-symbol{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;flex:none;vertical-align:middle}.stake-nova-symbol .brand-symbol,.reference-nova .brand-symbol{object-fit:contain;filter:none;image-rendering:auto}.reference-nova{width:14px;height:14px}.reference-wallet-values .reference-nova{width:17px;height:17px}

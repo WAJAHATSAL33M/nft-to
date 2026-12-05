@@ -1,0 +1,3 @@
+import React from 'react';
+const icons={"Comprehensive":0,"Reserve income":1,"Team":2,"Activity":3,"Bid":4,"Stake income":5,"My Team":6,"Community enthusiasts":7,"Community contributions":8,"Community orders":9,"Referral":10,"Orders":11,"My Bid":12,"Details":13,"Deposit":14,"Withdraw":15,"Quick Access":16,"Assets":17,"Earn":18,"Reserve":19,"Stake":20,"Common Functions":21,"Tutorials":22,"Settings":23,"Mint":24,"Collection":25};
+export default function ReferenceIcon({name}){const i=icons[name];if(i===undefined)return null;return <span className="reference-sprite" aria-hidden="true" style={{backgroundPosition:((i%13)/12*100)+'% '+(Math.floor(i/13)*100)+'%'}}/>;}
