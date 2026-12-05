@@ -131,9 +131,9 @@ export default function App(){
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
  return <div className="site-frame">
  <Header go={go} notify={notify}/>
- <main className={"page-content "+(NAV.includes(page)?"with-nav":"without-nav")}>{!['Home',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
+ <main className="page-content with-nav">{!['Home',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}<Footer/></main>
- {NAV.includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} onClick={()=>go(x)}><span className="nav-icon"><Icon name={x}/></span>{x}</button></React.Fragment>)}</nav>}
+ <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><Icon name={x}/></span>{x}</button></React.Fragment>)}</nav>
  {toast&&<div className="toast" role="status">{toast}</div>}
  <span className="demo-label">DEMO</span>
  </div>
