@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 
-const NAV=['Stake','Earn','Reserve','Assets','Verify','My'];
+const NAV=['Home','Earn','Stake','Assets','My'];
 const ART=[
  {id:'rwp-002216',name:'RWP_002216',price:'31.38',symbol:'🏛️'},
  {id:'rwp-013991',name:'RWP_013991',price:'144.76',symbol:'🪐'},
@@ -29,7 +29,7 @@ function Logo({large=false,badge=false}){
  </div>;
 }
 function Header({go,notify}){return <header className="topbar">
- <button className="brand-button" onClick={()=>go('Home')} aria-label="Go to home"><Logo/></button>
+ <button className="brand-button" onClick={()=>go('Home')} aria-label="Go to home"><span className="new-brand"><span>💎</span>{Array.from("NovaLoveNFT").map((c,i)=><b key={i} style={{color:["#ef1987","#b32bd6","#168ee7","#00b9bd","#7bc500","#f51a83","#ff8b12","#e6a900","#009ee9","#e9ad00","#a32ed6"][i]}}>{c}</b>)}</span></button>
  <div className="top-actions"><button onClick={()=>notify('No new notifications')} aria-label="Notifications">♧<i/></button><button onClick={()=>notify('English is selected')} aria-label="Language">◎</button><button onClick={()=>go('Menu')} aria-label="Open menu">☰</button></div>
  </header>}
 function Tabs({items,value,onChange}){return <div className="tabs">{items.map(item=><button key={item} className={value===item?'active':''} onClick={()=>onChange(item)}>{item}</button>)}</div>}
@@ -71,10 +71,18 @@ export default function App(){
  const financialPages=['Deposit','Withdraw','Subscribe','Security','Change Password','Profile'];
  function listCards(items){return <div className="nft-grid">{items.map((item,i)=><NftCard key={item.name+i} item={item} onSelect={it=>notify(it.name+' — sample NFT; marketplace not connected')}/>)}</div>}
  function reserveContent(){return <><Card className="reservation-card"><div className="between"><span className="level">LV 0</span><strong className="coin">◉ 50 – 150</strong></div></Card><div className="gradient-strip">Next Round &nbsp; <b>Not scheduled</b></div><Card><h4>Reservation Range</h4><div className="between"><span>Reservation amount</span><strong className="coin">◉ {reserveAmount}</strong></div><input type="range" min={config.reservation?.min||50} max={config.reservation?.max||150} step="10" value={reserveAmount} onChange={e=>setReserveAmount(+e.target.value)}/><Action onClick={()=>record('Reservation request — '+reserveAmount+' (demo)')}>Confirm (demo)</Action><p className="muted small">No balance is deducted. Production reservations require backend validation.</p></Card></>}
- function home(){return <><div className="logo-hero"><div className="rainbow-ring"><Logo large badge/></div></div><div className="wallet-card">
- <div className="between"><span className="muted">✦ N O V A &nbsp; L O V E</span><span>♜</span></div><div className="two-cols"><div><p className="muted">Wallet Balance</p><h2>◉ 150</h2></div><div><p className="muted">Reserve Balance</p><h2>◉ 0</h2></div></div>
- <p className="muted">Return Reward</p><strong className="coin">◉ 0</strong><div className="account-stats">{['Daily income','Total income','Reservation','Team','Activity','Stake','NOVA Finance','Growth Finance'].map(x=><div key={x}><span>{x}</span><strong>◉ 0</strong></div>)}</div>
- </div><p className="section-heading">Wallet</p><div className="quick-grid">{[['▣','Deposit'],['⇧','Withdraw'],['⚙','Settings']].map(([ic,x])=><button key={x} onClick={()=>go(x)}><span>{ic}</span>{x}</button>)}</div><p className="section-heading">Discover</p><div className="quick-grid">{[['✧','Stake'],['◷','Reserve'],['◇','Assets']].map(([ic,x])=><button key={x} onClick={()=>go(x)}><span>{ic}</span>{x}</button>)}</div></>}
+ function home(){
+ const icons={'Home':'⌂','Earn':'▤','Stake':'◇','Assets':'▣','My':'♙'};
+ const shortcuts=(items)=><div className="pink-shortcuts">{items.map(([icon,label,target])=><button key={label} onClick={()=>target?go(target):demo()}><span>{icon}</span>{label}</button>)}</div>;
+ const stats=(items)=><div className="pink-stats">{items.map(([value,label])=><div key={label}><b>{value}</b><span>{label}</span></div>)}</div>;
+ return <div className="pink-home"><div className="pink-profile"><div className="robot-avatar">🤖</div><div><strong>Nova Guest</strong><p>UID: Demo account</p><div className="pink-pills"><button onClick={()=>go('My')}>♕ Level 0 ›</button><button onClick={()=>go('Verify')}>◇ 0 Points ›</button></div></div><span className="heart-cube">💗</span></div>
+ <section className="pink-card pink-wallet"><div><span>Wallet Balance</span><h2><i>₮</i> 0.00</h2><span>NOVA Wallet Balance</span><h2>💎 0.00</h2></div><div className="cube-art"><i/><i/><i/><i/><b>♥</b></div></section>
+ <section className="pink-card income-card"><div className="income-line income-head"><span/><span>Daily income</span><span>Total income</span></div>{[['▱','Comprehensive'],['♧','Reserve'],['♙','Team'],['ϟ','Activity'],['⚒','Bid'],['▤','Stake']].map(([ic,n])=><div className="income-line" key={n}><span><em>{ic}</em>{n}</span><b><i>₮</i> 0</b><b><i>₮</i> 0</b></div>)}</section>
+ <section className="pink-card"><h3><em>♙</em> My Team <button onClick={demo}>›</button></h3>{stats([['0','Community rewards'],['0','Valid Members'],['0','A enthusiast'],['0','B+C enthusiasts']])}{shortcuts([['♙','Community enthusiasts'],['♜','Community contributions'],['▤','Community orders'],['♧','Referral']])}</section>
+ <section className="pink-card"><h3><em>🛒</em> My Orders <button onClick={()=>go('Records')}>Check Orders ›</button></h3>{stats([['0','Orders'],['0','Processing'],['0','Bought'],['0','Sold']])}{shortcuts([['⚒','My Bid','Records'],['▤','Details','Records'],['▣','Deposit','Deposit'],['⇧','Withdraw','Withdraw']])}</section>
+ <section className="pink-card"><h3><em>▱</em> My Orders <button onClick={()=>go('Menu')}>Quick Access ›</button></h3>{shortcuts([['▣','Assets','Assets'],['▤','Earn','Earn'],['⟳','Reserve','Reserve'],['◇','Stake','Stake']])}</section>
+ <section className="pink-card"><h3><em>☆</em> Common Functions</h3>{shortcuts([['♧','Tutorials'],['⚙','Settings','Settings'],['⚒','Mint'],['▧','Collection','Assets']])}</section></div>;
+ }
  function stake(){return <><div className="metrics">{[['Today Earnings','0'],['Cumulative Income','0'],['Team Benefits','0'],['Reservation range','50 – 150'],['Wallet Balance','150'],['Balance for Reservation','100']].map(([n,v])=><Metric key={n} name={n} value={v}/>)}</div><Tabs items={["Today's",'Reserve','Collection']} value={stakeTab} onChange={setStakeTab}/>
  {stakeTab==='Reserve'?reserveContent():stakeTab==='Collection'?listCards(PIECES):<Card><div className="between"><span className="muted">Draw date: not scheduled</span><span className="coin">Preview</span></div><p className="muted">Order No.: DEMO-0001</p><div className="between"><b>Nova Collection</b><Action outline onClick={()=>go('Assets')}>View</Action></div></Card>}</>}
  function earn(){return <><Tabs items={['Growth Finance','NOVA Finance']} value={earnTab} onChange={setEarnTab}/><Tabs items={['Earn','Record']} value={earnSub} onChange={setEarnSub}/>{earnSub==='Record'?<Empty label="No earnings records"/>:<>{['EarnVista','GainVista'].map((x,i)=><Card key={x}><div className="between"><strong>{x}</strong><span className="coin">◉ 0</span></div><div className="finance-art">{i?'🏦':'💠'}</div><div className="between"><span className="muted">Periodical reward</span><span>Unconfigured</span></div><Action onClick={()=>go('Subscribe')}>Details</Action></Card>)}</>}</>}
@@ -106,7 +114,7 @@ export default function App(){
  <Header go={go} notify={notify}/>
  <main className="page-content">{!['Home',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}<Footer/></main>
- <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} onClick={()=>go(x)}>{x}</button>{i<NAV.length-1&&<span>│</span>}</React.Fragment>)}</nav>
+ <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} onClick={()=>go(x)}><span className="nav-icon">{({'Home':'⌂','Earn':'▤','Stake':'◇','Assets':'▣','My':'♙'})[x]}</span>{x}</button></React.Fragment>)}</nav>
  {toast&&<div className="toast" role="status">{toast}</div>}
  <span className="demo-label">DEMO</span>
  </div>
