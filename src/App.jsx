@@ -1,0 +1,113 @@
+import React,{useEffect,useState} from 'react';
+
+const NAV=['Stake','Earn','Reserve','Assets','Verify','My'];
+const ART=[
+ {id:'rwp-002216',name:'RWP_002216',price:'31.38',symbol:'🏛️'},
+ {id:'rwp-013991',name:'RWP_013991',price:'144.76',symbol:'🪐'},
+ {id:'rwp-025352',name:'RWP_025352',price:'70.52',symbol:'🏺'},
+ {id:'rwp-013496',name:'RWP_013496',price:'59.34',symbol:'💎'}
+];
+const PIECES=[
+ {name:'Nova Galaxy',price:'213',symbol:'🪐'}, {name:'Crystal World',price:'203',symbol:'🔮'},
+ {name:'Future City',price:'203',symbol:'🏙️'}, {name:'Starlight',price:'203',symbol:'✨'}
+];
+const demoWarning='This is a preview only. No real funds, NFTs, identity checks or ad rewards are processed.';
+function Logo({large=false,badge=false}){
+ const uid=large?'large':'small';
+ return <div className={large?'logo-large':'logo-small'} aria-label="Nova Love NFT">
+ <svg viewBox="0 0 115 112" className="logo-cube" role="img" aria-label="NOVA LOVE cube logo">
+ <defs><linearGradient id={'rainbow-'+uid} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffe995"/><stop offset=".26" stopColor="#ff8ee6"/><stop offset=".53" stopColor="#75efff"/><stop offset=".78" stopColor="#a27cff"/><stop offset="1" stopColor="#ffb6df"/></linearGradient></defs>
+ <path d="M56 3 108 31 108 84 56 110 5 84 5 31Z" fill={'url(#rainbow-'+uid+')'} stroke="#e8e1ff" strokeWidth="2"/>
+ <path d="M56 54 5 31 56 3 108 31Z" fill="#fff" fillOpacity=".14" stroke="#fff" strokeOpacity=".65"/>
+ <path d="M56 54V110L108 84V31Z" fill="#0a0921" fillOpacity=".8" stroke="#e0c7ff" strokeWidth="1.5"/>
+ <path d="M56 54 5 31V84L56 110Z" fill="#28d2ff" fillOpacity=".2" stroke="#eee" strokeOpacity=".8"/>
+ <circle cx="29" cy="69" r="20" fill="#ffdb27" stroke="#08060e" strokeWidth="3"/><ellipse cx="23" cy="64" rx="2.6" ry="4.5" fill="#050505"/><ellipse cx="35" cy="64" rx="2.6" ry="4.5" fill="#050505"/><path d="M19 74Q29 88 40 73" fill="none" stroke="#0a0a0a" strokeWidth="3.4" strokeLinecap="round"/>
+ <text x="60" y="81" fontSize="33" fontFamily="Arial Black,Arial" fontWeight="900" fill={'url(#rainbow-'+uid+')'} stroke="#fff" strokeWidth=".45">NL</text>
+ <text x="10" y="49" fill="#ffe01c" fontSize="17">✦</text>
+ </svg>
+ <div className="brand-words"><strong>NOVA LOVE</strong>{(badge||large)&&<em>NFT</em>}</div>
+ </div>;
+}
+function Header({go,notify}){return <header className="topbar">
+ <button className="brand-button" onClick={()=>go('Home')} aria-label="Go to home"><Logo/></button>
+ <div className="top-actions"><button onClick={()=>notify('No new notifications')} aria-label="Notifications">♧<i/></button><button onClick={()=>notify('English is selected')} aria-label="Language">◎</button><button onClick={()=>go('Menu')} aria-label="Open menu">☰</button></div>
+ </header>}
+function Tabs({items,value,onChange}){return <div className="tabs">{items.map(item=><button key={item} className={value===item?'active':''} onClick={()=>onChange(item)}>{item}</button>)}</div>}
+function Action({children,onClick,outline=false}){return <button className={outline?'outline-btn':'gradient-btn'} onClick={onClick}>{children}</button>}
+function PageTitle({name,back}){return <div className="page-title"><button aria-label="Go back" onClick={back}>‹</button><b>{name}</b></div>}
+function Card({children,className=''}){return <section className={'panel '+className}>{children}</section>}
+function Empty({label='No information'}){return <div className="empty"><div className="empty-illustration">▱</div><span>{label}</span></div>}
+function Metric({name,value}){return <div className="metric"><span>{name}</span><b>{value}</b></div>}
+function NftCard({item,onSelect}){return <article className="nft-card"><div className="nft-image">{item.symbol}</div><div className="nft-info"><strong>{item.name}</strong><div className="between"><span className="coin">◉ {item.price}</span><span className="muted">↗ 3.18</span></div><Action onClick={()=>onSelect(item)}>Details</Action></div></article>}
+function TextInput({label,type='text',placeholder='',value,onChange}){return <label className="field">{label}<input type={type} placeholder={placeholder||label} value={value} onChange={e=>onChange(e.target.value)}/></label>}
+function Dropdown({label,value,onChange,options}){return <label className="field">{label}<select value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
+function LinkRow({name,onClick,detail='›'}){return <button className="link-row" onClick={onClick}><span>{name}</span><span>{detail}</span></button>}
+function Footer(){return <footer>Nova Love NFT · Demonstration interface · Not a live financial service</footer>}
+
+export default function App(){
+ const [page,setPage]=useState('Home');
+ const [history,setHistory]=useState([]);
+ const [toast,setToast]=useState('');
+ const [stakeTab,setStakeTab]=useState("Today's");
+ const [earnTab,setEarnTab]=useState('Growth Finance');
+ const [earnSub,setEarnSub]=useState('Earn');
+ const [assetTab,setAssetTab]=useState('NFT');
+ const [verifyTab,setVerifyTab]=useState('Mission');
+ const [reserveAmount,setReserveAmount]=useState(50);
+ const [network,setNetwork]=useState('USDT-TRON');
+ const [form,setForm]=useState({address:'',amount:'',code:'',name:'',email:'',phone:'',password:'',password2:'',country:'Pakistan',gender:'Select Gender',birthday:''});
+ const [checkIn,setCheckIn]=useState(false);
+ const [range,setRange]=useState('All');
+ const [config,setConfig]=useState({ads:{enabled:false},reservation:{min:50,max:150}});
+ useEffect(()=>{fetch('/api/config').then(r=>r.ok?r.json():null).then(x=>{if(x?.mode==='demo')setConfig(x)}).catch(()=>{})},[]);
+ useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),3200);return()=>clearTimeout(timer)},[toast]);
+ function notify(msg){setToast(msg)}
+ function go(name){setPage(name);window.scrollTo({top:0,behavior:'instant'})}
+ function update(name,value){setForm(v=>({...v,[name]:value}))}
+ function record(text){setHistory(v=>[{text,date:new Date().toLocaleDateString()},...v]);notify('Saved locally as a demo. No transaction occurred.')}
+ function demo(){notify(demoWarning)}
+ function field(name,label,type='text',placeholder){return <TextInput label={label} type={type} placeholder={placeholder} value={form[name]} onChange={v=>update(name,v)}/>}
+ const nameUpper=page.toUpperCase();
+ const financialPages=['Deposit','Withdraw','Subscribe','Security','Change Password','Profile'];
+ function listCards(items){return <div className="nft-grid">{items.map((item,i)=><NftCard key={item.name+i} item={item} onSelect={it=>notify(it.name+' — sample NFT; marketplace not connected')}/>)}</div>}
+ function reserveContent(){return <><Card className="reservation-card"><div className="between"><span className="level">LV 0</span><strong className="coin">◉ 50 – 150</strong></div></Card><div className="gradient-strip">Next Round &nbsp; <b>Not scheduled</b></div><Card><h4>Reservation Range</h4><div className="between"><span>Reservation amount</span><strong className="coin">◉ {reserveAmount}</strong></div><input type="range" min={config.reservation?.min||50} max={config.reservation?.max||150} step="10" value={reserveAmount} onChange={e=>setReserveAmount(+e.target.value)}/><Action onClick={()=>record('Reservation request — '+reserveAmount+' (demo)')}>Confirm (demo)</Action><p className="muted small">No balance is deducted. Production reservations require backend validation.</p></Card></>}
+ function home(){return <><div className="logo-hero"><div className="rainbow-ring"><Logo large badge/></div></div><div className="wallet-card">
+ <div className="between"><span className="muted">✦ N O V A &nbsp; L O V E</span><span>♜</span></div><div className="two-cols"><div><p className="muted">Wallet Balance</p><h2>◉ 150</h2></div><div><p className="muted">Reserve Balance</p><h2>◉ 0</h2></div></div>
+ <p className="muted">Return Reward</p><strong className="coin">◉ 0</strong><div className="account-stats">{['Daily income','Total income','Reservation','Team','Activity','Stake','NOVA Finance','Growth Finance'].map(x=><div key={x}><span>{x}</span><strong>◉ 0</strong></div>)}</div>
+ </div><p className="section-heading">Wallet</p><div className="quick-grid">{[['▣','Deposit'],['⇧','Withdraw'],['⚙','Settings']].map(([ic,x])=><button key={x} onClick={()=>go(x)}><span>{ic}</span>{x}</button>)}</div><p className="section-heading">Discover</p><div className="quick-grid">{[['✧','Stake'],['◷','Reserve'],['◇','Assets']].map(([ic,x])=><button key={x} onClick={()=>go(x)}><span>{ic}</span>{x}</button>)}</div></>}
+ function stake(){return <><div className="metrics">{[['Today Earnings','0'],['Cumulative Income','0'],['Team Benefits','0'],['Reservation range','50 – 150'],['Wallet Balance','150'],['Balance for Reservation','100']].map(([n,v])=><Metric key={n} name={n} value={v}/>)}</div><Tabs items={["Today's",'Reserve','Collection']} value={stakeTab} onChange={setStakeTab}/>
+ {stakeTab==='Reserve'?reserveContent():stakeTab==='Collection'?listCards(PIECES):<Card><div className="between"><span className="muted">Draw date: not scheduled</span><span className="coin">Preview</span></div><p className="muted">Order No.: DEMO-0001</p><div className="between"><b>Nova Collection</b><Action outline onClick={()=>go('Assets')}>View</Action></div></Card>}</>}
+ function earn(){return <><Tabs items={['Growth Finance','NOVA Finance']} value={earnTab} onChange={setEarnTab}/><Tabs items={['Earn','Record']} value={earnSub} onChange={setEarnSub}/>{earnSub==='Record'?<Empty label="No earnings records"/>:<>{['EarnVista','GainVista'].map((x,i)=><Card key={x}><div className="between"><strong>{x}</strong><span className="coin">◉ 0</span></div><div className="finance-art">{i?'🏦':'💠'}</div><div className="between"><span className="muted">Periodical reward</span><span>Unconfigured</span></div><Action onClick={()=>go('Subscribe')}>Details</Action></Card>)}</>}</>}
+ function assets(){return <><Tabs items={['NFT','Art','Collectibles']} value={assetTab} onChange={setAssetTab}/><h3 className="subheading">{assetTab==='NFT'?'NFT Collection':assetTab+' Collection'}</h3>{listCards(assetTab==='NFT'?ART:PIECES)}</>}
+ function verify(){return <><Tabs items={['Mission','Points Store','Share & Win']} value={verifyTab} onChange={setVerifyTab}/>{verifyTab==='Mission'?<><Card><div className="between"><b>Daily Check-in</b><span className="coin">◉ {checkIn?1:0}</span></div><p className="muted">Daily check-in progress</p><div className="progress"><i style={{width:checkIn?'14%':'0%'}}/></div><Action onClick={()=>go('Check-in Task')}>Check-in Task</Action></Card>{['Login','Grade A Team Login','Grade B Team Login','Grade C Team Login'].map(x=><LinkRow key={x} name={x} onClick={demo} detail="Forward ›"/>)}</>:verifyTab==='Points Store'?<Card><b>Points Lottery</b><p className="muted">Rewards are disabled until eligibility and payout verification are implemented.</p><Action onClick={demo}>Redeem (demo)</Action></Card>:['Facebook','Instagram','Threads','TikTok','YouTube'].map(x=><LinkRow key={x} name={x} onClick={demo} detail="Join ›"/>)}</>}
+ function my(){return <><div className="profile-head"><div className="avatar">✦</div><div><b>Nova Guest</b><div className="pills"><span>Level 0</span><span>0 Points</span></div></div></div><Card className="center"><p className="muted">Total Earnings</p><h2>0</h2></Card><div className="quick-grid">{[['▣','Deposit'],['⇧','Withdraw'],['⚙','Settings']].map(([ic,x])=><button key={x} onClick={()=>go(x)}><span>{ic}</span>{x}</button>)}</div><Card><h3>Wallet</h3><div className="between"><span>Sample USDT balance</span><b>150 (demo)</b></div></Card><LinkRow name="Transaction Record" onClick={()=>go('Records')}/><LinkRow name="User Settings" onClick={()=>go('Settings')}/></>}
+ function inner(){switch(page){
+ case 'Home':return home();
+ case 'Stake':return stake();
+ case 'Reserve':return reserveContent();
+ case 'Earn':return earn();
+ case 'Assets':return assets();
+ case 'Verify':return verify();
+ case 'My':return my();
+ case 'Deposit':return <><Dropdown label="Deposit Chain" value={network} onChange={setNetwork} options={['USDT-TRON','USDT-BEP-20']}/><Card><h3>Deposit Chain</h3><div className="security-warning">Demo wallet: no deposit address or QR code is active. Do not send money.</div><div className="qr-disabled">WALLET NOT CONNECTED</div></Card><Action onClick={demo}>Deposit unavailable</Action></>;
+ case 'Withdraw':return <><Dropdown label="Chain Transfer" value={network} onChange={setNetwork} options={['USDT-TRON','USDT-BEP-20']}/>{field('address','Withdraw Address')}{field('amount','Amount','number')}<Card><div className="between"><span>Available Balance</span><span>Demo only</span></div><p className="muted">Withdrawal minimum and fees are not configured.</p></Card>{field('code','Email Verification Code')}<Action onClick={demo}>Withdraw (demo)</Action></>;
+ case 'Settings':return <><div className="profile-head"><div className="avatar">✦</div><b>Nova Guest</b></div><LinkRow name="User Settings" onClick={()=>go('Profile')}/><LinkRow name="Change Password" onClick={()=>go('Change Password')}/><LinkRow name="Google Verification" onClick={()=>go('Security')}/><Action onClick={()=>notify('No user is signed in to this demo')}>Log out</Action></>;
+ case 'Profile':return <><Dropdown label="Nationality" value={form.country} onChange={v=>update('country',v)} options={['Pakistan','Other']}/>{field('name','User Name')}{field('phone','Phone','tel')}{field('email','Email','email')}<Dropdown label="Gender" value={form.gender} onChange={v=>update('gender',v)} options={['Select Gender','Female','Male','Prefer not to say']}/>{field('birthday','Birthday','date')}<Action onClick={demo}>Save (demo)</Action></>;
+ case 'Change Password':return <>{field('password','Old Password','password')}{field('password2','New Password','password')}{field('code','Email Verification Code')}<Action onClick={demo}>Confirm (demo)</Action></>;
+ case 'Security':return <><Card><h3>Google Verification</h3><div className="security-warning">Server-generated, account-bound authenticator secrets are not connected in this demo.</div></Card>{field('code','Authenticator Code')}<Action onClick={demo}>Confirm (demo)</Action></>;
+ case 'Subscribe':return <><div className="finance-art">💠</div>{field('amount','Amount','number')}<Card><div className="between"><span>Wallet balance</span><b>Demo only</b></div><p className="muted">Reward rates and subscription limits are not configured.</p></Card><Action onClick={demo}>Subscribe (demo)</Action></>;
+ case 'Records':return <><Dropdown label="Type" value={range} onChange={setRange} options={['All','Buy','Sold','Reservation','Reward','Deposit','Withdraw']}/><div className="segmented">{['All','Today','Week','Month'].map(x=><button className={range===x?'active':''} key={x} onClick={()=>setRange(x)}>{x}</button>)}</div>{history.length?<Card>{history.map((x,i)=><div className="record" key={i}><span>{x.text}</span><small>{x.date}</small></div>)}</Card>:<Empty/>}</>;
+ case 'Check-in Task':return <Card className="center"><h3>Daily Check-in Progress</h3><div className="between"><span>Cumulative Reward Claimed</span><span className="coin">{checkIn?'1 (demo)':'0'}</span></div><Action onClick={()=>{if(checkIn)notify('Already checked in locally');else{setCheckIn(true);record('Daily check-in (demo)')}}}>Check in</Action><p className="muted small">This check-in is local and carries no real asset or reward.</p></Card>;
+ case 'Menu':return <>{['Home',...NAV,'Deposit','Withdraw','Records','Settings'].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
+ default:return <Empty/>;
+ }}
+ const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
+ return <div className="site-frame">
+ <Header go={go} notify={notify}/>
+ <main className="page-content">{!['Home',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
+ {inner()}<Footer/></main>
+ <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} onClick={()=>go(x)}>{x}</button>{i<NAV.length-1&&<span>│</span>}</React.Fragment>)}</nav>
+ {toast&&<div className="toast" role="status">{toast}</div>}
+ <span className="demo-label">DEMO</span>
+ </div>
+}
