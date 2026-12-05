@@ -30,7 +30,7 @@ function Logo({large=false,badge=false}){
 }
 function Icon({name}){const paths={Home:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',Earn:'M3 6c0-4 18-4 18 0s-18 4-18 0m0 0v5c0 4 18 4 18 0V6M3 11v5c0 4 18 4 18 0v-5',Stake:'M12 2 22 7v10l-10 5L2 17V7zM2 7l10 5 10-5M12 12v10',Assets:'M3 5h16v15H3zM19 10h3v6h-7v-6z',My:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 22v-3a8 8 0 0 1 16 0v3',Bell:'M5 17h14l-2-4V8a5 5 0 0 0-10 0v5zM10 21h4',Menu:'M3 5h18M3 12h18M3 19h18'};return <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.Assets}/></svg>}
 function Header({go,notify}){return <header className="topbar">
- <button className="brand-button" onClick={()=>go('Home')} aria-label="Go to home"><span className="new-brand"><span>💎</span>{Array.from("NovaLoveNFT").map((c,i)=><b key={i} style={{color:["#ef1987","#b32bd6","#168ee7","#00b9bd","#7bc500","#f51a83","#ff8b12","#e6a900","#009ee9","#e9ad00","#a32ed6"][i]}}>{c}</b>)}</span></button>
+ <button className="brand-button" onClick={()=>go('Home')} aria-label="Go to home"><img className="brand-image" src="/novalove-logo.webp" alt="NovaLoveNFT" /></button>
  <div className="top-actions"><button onClick={()=>notify('No new notifications')} aria-label="Notifications"><Icon name="Bell"/><i/></button><button onClick={()=>notify('English is selected')} aria-label="Language">◎</button><button onClick={()=>go('Menu')} aria-label="Open menu"><Icon name="Menu"/></button></div>
  </header>}
 function Tabs({items,value,onChange}){return <div className="tabs">{items.map(item=><button key={item} className={value===item?'active':''} onClick={()=>onChange(item)}>{item}</button>)}</div>}
