@@ -1,2 +1,38 @@
-import React,{useState} from 'react';
-export default function Brand(){const [failed,setFailed]=useState(false);return failed?<svg className="brand-image" viewBox="0 0 330 66" role="img" aria-label="NovaLoveNFT"><defs><linearGradient id="brandshine" x2="0" y2="1"><stop stopColor="#fff"/><stop offset=".3" stopColor="#ff81d1"/><stop offset="1" stopColor="#d41480"/></linearGradient></defs><g stroke="#fff" strokeWidth="1.5"><rect x="17" y="3" width="27" height="27" rx="5" fill="#f52d99"/><rect x="3" y="23" width="27" height="27" rx="5" fill="#00b8ec"/><rect x="32" y="23" width="27" height="27" rx="5" fill="#ffc52c"/><rect x="17" y="36" width="27" height="27" rx="5" fill="#9a45ee"/><rect x="16" y="19" width="31" height="31" rx="6" fill="url(#brandshine)"/><path d="M31 43C5 25 26 20 31 29C39 18 55 28 31 43Z" fill="#ff168c"/><ellipse cx="31" cy="34" rx="35" ry="12" transform="rotate(-25 31 34)" fill="none" stroke="#d56cff"/></g><text x="69" y="43" fontFamily="Arial,sans-serif" fontWeight="900" fontSize="34" letterSpacing="-1.8" stroke="#fff" strokeWidth=".7" paintOrder="stroke">{Array.from('NovaLoveNFT').map((c,i)=><tspan key={i} fill={['#ed1689','#b72cdb','#009be9','#00bdbd','#77bb00','#ef168a','#ff8415','#e5a900','#009ee9','#e9ad00','#a32ed6'][i]}>{c}</tspan>)}</text></svg>:<img className="brand-image" src="/novalove-logo.webp" alt="NovaLoveNFT" onError={()=>setFailed(true)}/> }
+import React,{useEffect,useState} from 'react';
+const source='/novalove-logo.webp';
+
+// Remove only near-black background pixels from the original brand asset.
+// Keep the original colored lettering and artwork; trim transparent margins.
+let transparentLogo;
+function prepareLogo(){
+ if(transparentLogo)return transparentLogo;
+ transparentLogo=new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>{try{
+   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+   const data=ctx.getImageData(0,0,w,h),p=data.data;
+   let x0=w,y0=h,x1=-1,y1=-1;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;const peak=Math.max(p[i],p[i+1],p[i+2]);
+    // Preserve bright and saturated artwork, soften the near-black fringes.
+    const opacity=Math.max(0,Math.min(1,(peak-12)/34));
+    p[i+3]=Math.round(p[i+3]*opacity);
+    if(p[i+3]>24){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+   }
+   if(x1<x0)throw new Error('Empty brand image');
+   ctx.putImageData(data,0,0);
+   const pad=4;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
+   const crop=document.createElement('canvas');crop.width=x1-x0+1;crop.height=y1-y0+1;
+   crop.getContext('2d').drawImage(canvas,x0,y0,crop.width,crop.height,0,0,crop.width,crop.height);
+   resolve(crop.toDataURL('image/png'));
+  }catch(e){reject(e)}};
+  img.onerror=reject;img.src=source;
+ });
+ return transparentLogo;
+}
+export default function Brand(){
+ const [src,setSrc]=useState(null);
+ useEffect(()=>{let active=true;prepareLogo().then(v=>{if(active)setSrc(v)}).catch(()=>{});return()=>{active=false}},[]);
+ return src?<img className="brand-image brand-transparent" src={src} alt="NovaLoveNFT"/>:<span className="brand-loading" aria-label="NovaLoveNFT">NovaLoveNFT</span>;
+}
