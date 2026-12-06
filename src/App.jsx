@@ -158,7 +158,7 @@ export default function App(){
  {inner()}{page!=='Home'&&<Footer/>}</main>
  <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>
  {toast&&<div className="toast" role="status">{toast}</div>}
- {promo&&<StakePromoPopup open={promoOpen} data={promo} onClose={()=>setPromoOpen(false)} onParticipate={()=>{setPromoOpen(false);if(['Reserve',"Today's",'Collection'].includes(promo.cta)){setStakeTab(promo.cta);go('Stake')}else if(NAV.includes(promo.cta))go(promo.cta)}}/>
+ {promo&&<StakePromoPopup open={promoOpen} data={promo} onClose={()=>setPromoOpen(false)} onParticipate={()=>{setPromoOpen(false);if(['Reserve',"Today's",'Collection'].includes(promo.cta)){setStakeTab(promo.cta);go('Stake')}else if(NAV.includes(promo.cta))go(promo.cta)}}/>}
  
  </div>
 }
