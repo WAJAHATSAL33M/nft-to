@@ -22,3 +22,25 @@
 
 /* Refined optical sizing for footer social marks. */
 .market-footer-reference .market-social{display:flex;flex-wrap:nowrap;gap:clamp(4px,1.6vw,9px);margin:24px 0 26px}.market-footer-reference .market-social button{flex:0 0 auto;width:clamp(25px,7.5vw,34px);height:clamp(25px,7.5vw,34px);padding:0;display:grid;place-items:center;border:1px solid #e3c7d9;background:linear-gradient(145deg,#fff,#fff6fc);color:#422c46;box-shadow:0 2px 5px #8e497014;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}.market-footer-reference .market-social svg{width:53%;height:53%;overflow:visible}.market-footer-reference .market-social button:hover{background:#fff;transform:translateY(-2px);box-shadow:0 4px 9px #8e497025}.market-footer-reference .market-social button:active{transform:scale(.95)}@media(prefers-reduced-motion:reduce){.market-footer-reference .market-social button{transition:none}}
+
+.market-home .market-hero{padding:54px 22px 75px;background:radial-gradient(ellipse at 50% 63%,#f9cee9,transparent 65%)}
+.market-home .market-hero h1{max-width:320px;margin:0 auto;font-size:clamp(34px,9vw,47px);line-height:1.1}
+.market-home .market-hero p{font-size:17px;line-height:1.55;margin:22px auto 29px}
+.market-home .market-hero-art{margin:0 -13px}
+.market-home .market-section{margin:0;padding:35px 19px 44px;border:0;border-radius:0;box-shadow:none;background:transparent}
+.market-home .market-section h2{font-size:clamp(27px,7.7vw,39px);line-height:1.18;margin:0 0 26px}
+.market-home .market-intro h2{max-width:310px}
+.market-home .market-reference-features{gap:20px}
+.market-home .market-reference-features article{min-height:126px;padding:18px 15px;grid-template-columns:38px minmax(0,1fr);gap:13px;transition:transform .2s ease,box-shadow .2s ease}
+.market-home .market-reference-features article svg{width:34px;height:34px}
+.market-home .market-reference-features article p{font-size:14px;line-height:1.55}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.market-home .market-reference-features article:hover{transform:translateY(-5px);box-shadow:0 10px 20px #b44c9130}}
+.market-home .market-auction{background:radial-gradient(ellipse at center,#ecd3fa,#f9dfef 70%,transparent)}
+.market-home .market-auction-scroll{grid-auto-columns:58%;gap:15px}
+.market-home .market-rank button{min-height:73px}
+.market-home .market-more{min-height:55px;margin-top:21px;border-radius:7px}
+.market-home .market-grid{gap:15px}
+.market-home .market-cta{padding:52px 22px;text-align:center}
+.market-sign-in,.market-download-options button{padding:9px 12px;border:1px solid #e3b7d7;border-radius:8px;background:#fff5fb;color:#59254f}
+.market-sign-in{display:block;margin:12px auto 0}
+.market-download-options{display:flex;flex-wrap:wrap;gap:8px}

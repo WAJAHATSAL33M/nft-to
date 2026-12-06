@@ -44,7 +44,7 @@ export default function StakingMarket({items, history, enabled, busy, onStake, h
       :'Test positions use the configured level, amount, fee and duration. No real funds or rewards are involved.'}</p>
     </div>}
    </div>
-   {visibleItems.length===0&&(zone!=='All'&&!searchText?<p className="sr-info-box">No test offers are configured for this zone.</p>:<EmptyState/>)}
+   {visibleItems.length===0&&(zone!=='All'&&!searchText?<p className="sr-info-box">No offers are currently available in this zone.</p>:<EmptyState/>)}
    {visibleItems.map(item=><article className="sr-order" key={item.id}>
     {item.image&&<img className="tm-art" src={item.image} alt={item.name}/>}
     <h2>{item.name}</h2><p>{item.description}</p>

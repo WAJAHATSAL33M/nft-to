@@ -1,4 +1,4 @@
-import {installAccounts} from './accounts.js';
+import {installAccounts,accountsEnabled,signupEnabled} from './accounts.js';
 import {configured as totpConfigured,beginEnrollment,confirmEnrollment,verifyEnrollment} from './totp.js';
 import {sessions,getSetting,saveSetting,ping} from './database.js';
 import {earnPlans} from './earnPlans.js';
@@ -18,7 +18,7 @@ const cfg=Object.freeze({name:'NOVA LOVE NFT',mode:'demo',walletNetworks:['USDT-
 const catalog=[{id:'rwp-002216',name:'RWP_002216',price:31.38,symbol:'🏛️'},{id:'rwp-013991',name:'RWP_013991',price:144.76,symbol:'🪐'},{id:'rwp-025352',name:'RWP_025352',price:70.52,symbol:'🏺'},{id:'rwp-013496',name:'RWP_013496',price:59.34,symbol:'💎'}];
 // Isolated, non-monetary sandbox sessions. Never use this store as a financial ledger.
 
-const testEnabled=['staging','test'].includes(process.env.APP_ENV)&&process.env.ENABLE_TEST_ACCOUNTS==='true';
+const testEnabled=process.env.APP_ENV==='test'&&process.env.ENABLE_TEST_ACCOUNTS==='true';
 const testTTL=8*60*60*1000;
 const requestedRoundSeconds=Number(process.env.TEST_ROUND_SECONDS||300);
 const roundSeconds=Number.isInteger(requestedRoundSeconds)&&requestedRoundSeconds>=10&&requestedRoundSeconds<=86400?requestedRoundSeconds:300;
@@ -142,7 +142,7 @@ app.get('/api/admin/popup',popupAdmin,(_req,res)=>{res.set('Cache-Control','no-s
 app.put('/api/admin/popup',popupAdmin,asyncRoute(async(req,res)=>{const x=req.body;if(!validatePopup(x))return res.status(400).json({error:'Invalid popup configuration'});const next={enabled:x.enabled,placement:x.placement,title:x.title.trim(),lines:x.lines,closeText:x.closeText,ctaText:x.ctaText,cta:x.cta,frequency:x.frequency,id:randomUUID()};try{await saveSetting('popup',next);popupConfig=next;res.json(next)}catch{return res.status(500).json({error:'Unable to persist popup configuration'})}}));
 app.get('/api/admin/test-market',popupAdmin,(_req,res)=>{if(!testEnabled)return res.status(503).json({error:'Test accounts disabled'});res.set('Cache-Control','no-store');res.json(market)});
 app.put('/api/admin/test-market',popupAdmin,asyncRoute(async(req,res)=>{if(!testEnabled)return res.status(503).json({error:'Test accounts disabled'});if(!validMarket(req.body))return res.status(400).json({error:'Invalid staging market settings'});const {reservation,nfts}=req.body;const next={reservation,nfts};try{await saveSetting('market',next);market=next;res.json(next)}catch{res.status(500).json({error:'Unable to persist settings'})}}));
-app.get('/api/config',(_req,res)=>{res.set('Cache-Control','no-store');res.json({...cfg,reservation:testEnabled?market.reservation:cfg.reservation,testNFTs:testEnabled?market.nfts.filter(n=>n.enabled):[],stakePopup:testEnabled?popupConfig:{enabled:false},developmentSignupEnabled:process.env.APP_ENV==='staging'&&process.env.ALLOW_UNVERIFIED_SIGNUP==='true',testAccountsEnabled:testEnabled,earnPlans:testEnabled?earnPlans:[]})});
+app.get('/api/config',(_req,res)=>{res.set('Cache-Control','no-store');res.json({...cfg,reservation:testEnabled?market.reservation:cfg.reservation,testNFTs:testEnabled?market.nfts.filter(n=>n.enabled):[],stakePopup:testEnabled?popupConfig:{enabled:false},accountsEnabled:accountsEnabled(),signupEnabled:signupEnabled(),testAccountsEnabled:testEnabled,earnPlans:testEnabled?earnPlans:[]})});
 app.get('/api/catalog',(_req,res)=>res.json({items:testEnabled?catalog:[],source:testEnabled?'illustrative demo data':'unconfigured'}));
 installAccounts(app);
 app.get('/api/session',(_req,res)=>res.json({authenticated:false,displayName:'Nova Guest',walletBalance:null,currency:'USDT',realMoneyEnabled:false}));

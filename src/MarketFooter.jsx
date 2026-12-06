@@ -11,7 +11,7 @@ const channels=[
  ['Instagram','M7 2.7h10a4.3 4.3 0 0 1 4.3 4.3v10a4.3 4.3 0 0 1-4.3 4.3H7A4.3 4.3 0 0 1 2.7 17V7A4.3 4.3 0 0 1 7 2.7z M12 7.7a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6z M17.6 6.4h.1',false],
  ['YouTube','M22 7.2c-.2-1.5-1-2.3-2.5-2.5C17.7 4.4 14.7 4.3 12 4.3s-5.7.1-7.5.4C3 4.9 2.2 5.7 2 7.2a35 35 0 0 0 0 9.6c.2 1.5 1 2.3 2.5 2.5 1.8.3 4.8.4 7.5.4s5.7-.1 7.5-.4c1.5-.2 2.3-1 2.5-2.5a35 35 0 0 0 0-9.6zM10 8.4l6 3.6-6 3.6z',true]
 ];
-export default function MarketFooter({go,generated,localReference}){
+export default function MarketFooter({go}){
  const [message,setMessage]=useState('');
  return <footer className="market-footer market-footer-reference">
  <Brand/>
@@ -20,6 +20,6 @@ export default function MarketFooter({go,generated,localReference}){
  {message&&<p className="footer-message" role="status">{message}</p>}
  <div className="market-social" aria-label="Social channels">{channels.map(([name,d,solid])=><button key={name} type="button" aria-label={name} title={name+' — not connected'} onClick={()=>setMessage(name+' channel is not connected yet.')}><svg viewBox="0 0 24 24" fill={solid?"currentColor":"none"} stroke={solid?"none":"currentColor"} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} fillRule="evenodd"/></svg></button>)}</div>
  <div className="market-footer-links">{[['Docs','Tutorials'],['Blog','Investor Guide'],['How to buy','Tutorials'],['Invite friends','Referral'],['Tutorials','Tutorials']].map(([label,target])=><button key={label} onClick={()=>go(target)}>{label}</button>)}</div>
- {!localReference&&<small className="footer-disclosure">NovaLoveNFT · Marketplace preview. Listings and activity are simulated. Artwork: {generated?'AI-generated sample collectibles.':<a href="https://nouns.wtf/brand" target="_blank" rel="noreferrer">Nouns DAO (CC0).</a>}</small>}
+ <section id="market-downloads"><h2>Download</h2><div className="market-download-options">{['App Store','Google Play','APK'].map(label=><button key={label} onClick={()=>setMessage(label+' download is currently unavailable.')}>{label}</button>)}</div></section>
  </footer>
 }

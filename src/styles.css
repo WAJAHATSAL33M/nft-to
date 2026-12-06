@@ -138,3 +138,10 @@ html{scrollbar-color:#c98bb8 #f9e5f3;scrollbar-width:thin;scroll-padding-top:66p
 .site-frame img.generated-market-image,.site-frame .market-hero-art img{image-rendering:auto!important;filter:none!important}
 
 .nova-language-menu{width:min(88vw,310px);padding:12px}.nova-language-menu input{width:100%;box-sizing:border-box;border:1px solid #dcb9d9;border-radius:8px;padding:8px;background:white}.nova-language-list{max-height:48dvh;overflow-y:auto;display:grid;gap:4px}.nova-language-menu .nova-language-list button{text-align:start;width:100%;min-height:38px;white-space:normal;background:#fff4fb;color:#171419;padding:7px 10px}.nova-language-list button[aria-pressed=true]{background:#ead3f3;font-weight:750}.nova-language-menu p{font-size:12px;color:#292029}.bottom-nav button{white-space:normal;overflow-wrap:anywhere}
+
+.site-frame .top-actions .nova-language-toggle,.site-frame .top-actions .nova-sign-in{display:grid;place-items:center}
+.site-frame .top-actions .nova-sign-in{font-size:12px;padding-inline:8px}
+.nova-header-menu,.site-frame .nova-language-menu{position:absolute;top:100%;right:0;width:min(85%,300px);padding:12px;border:1px solid #e6b8d8;border-radius:0 0 12px 12px;background:#fff2fa;color:#40203c;box-shadow:0 14px 27px #64385938;z-index:55}
+.nova-header-menu button,.site-frame .nova-language-list button{display:flex;align-items:center;gap:13px;width:100%;padding:12px;min-height:52px;text-align:start;border:0;border-bottom:1px solid #edd0e5;border-radius:0;color:inherit;background:transparent}
+.nova-header-menu button[aria-current],.site-frame .nova-language-list button[aria-pressed=true]{background:#f7daed;color:#922966}
+.site-frame .nova-language-list{max-height:65dvh;margin-top:7px}

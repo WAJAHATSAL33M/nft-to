@@ -1,14 +1,47 @@
 import React,{useState} from 'react';
+import {useLocale} from './Locale.jsx';
 import './AuthPages.css';
-function Field({label,children}){return <div className="na-field"><span>{label}<b>*</b></span>{children}</div>}
-function Password({placeholder,value='',onChange,editable=false}){const [visible,setVisible]=useState(false);return <div className="na-password"><input type={visible?'text':'password'} readOnly={!editable} value={value} onChange={e=>onChange?.(e.target.value)} placeholder={placeholder} aria-label={placeholder} autoComplete="off"/><button type="button" onClick={()=>setVisible(v=>!v)} aria-label={visible?'Hide password':'Show password'} aria-pressed={visible}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>{!visible&&<path d="m3 3 18 18"/>}</svg></button></div>}
-export default function AuthPages({page,go,onTestLogin,testEnabled,onAccount,developmentSignupEnabled}){
+
+export default function AuthPages({page,go,onAccount,accountsEnabled,signupEnabled}){
+ const {t}=useLocale();
  const login=page==='Login',reset=page==='Forgot Password';
- const [country,setCountry]=useState('+92'),[username,setUsername]=useState(''),[password,setPassword]=useState('');
- const [email,setEmail]=useState(''),[confirm,setConfirm]=useState(''),[mobile,setMobile]=useState(''),[code,setCode]=useState(''),[referral,setReferral]=useState('');
- const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- async function enterTest(user='nova-test',pass='NovaTest2026!'){setBusy(true);setMessage('');try{await onTestLogin(user,pass)}catch(e){setMessage(e.message||'Test server unavailable')}finally{setBusy(false)}}
- async function submitAccount(){if(!developmentSignupEnabled)return unavailable();if(!login&&password!==confirm)return setMessage('Passwords do not match.');setBusy(true);setMessage('');try{await onAccount(login?'login':'register',{username,email,password})}catch(e){setMessage(e.message)}finally{setBusy(false)}}
- const unavailable=()=>setMessage('Account services are not connected yet. No credentials or verification codes have been submitted.');
- return <section className="na-page" key={page}><h1>{login?'Welcome':reset?'Forgot Password':'Sign up'}</h1><p className="na-intro">{login?'Welcome to NovaLoveNFT':reset?'Recover access to your account':'Create your NovaLoveNFT account'}</p>{login&&testEnabled&&<div className="na-test"><p>Test account · 150 simulated USDT</p><button className="na-primary" type="button" disabled={busy} onClick={()=>enterTest()}>{busy?"Signing in…":"Enter test account"}</button></div>}<form onSubmit={e=>{e.preventDefault();if(login&&testEnabled&&username==='nova-test')enterTest(username,password);else if(!reset)submitAccount();else unavailable()}}>{login?<><Field label="Username/Email"><input value={username} onChange={e=>setUsername(e.target.value)} placeholder="Enter username or email" aria-label="Username or email" autoComplete="off"/></Field><Field label="Password"><Password placeholder="Enter password" editable={true} value={password} onChange={setPassword}/></Field><button type="button" className="na-forgot" onClick={()=>go('Forgot Password')}>Forgot Password?</button></>:reset?<><Field label="Email"><input value={email} onChange={e=>setEmail(e.target.value)} type="email" placeholder="Enter your email" aria-label="Email" autoComplete="off"/></Field><div className="na-code"><input value={code} onChange={e=>setCode(e.target.value)} inputMode="numeric" placeholder="Email verification code" aria-label="Email verification code"/><button type="button" onClick={unavailable}>get</button></div><Field label="New password"><Password placeholder="Enter new password" editable value={password} onChange={setPassword}/></Field><Field label="Confirm password"><Password placeholder="Re-enter your password" editable value={confirm} onChange={setConfirm}/></Field></>:<><Field label="User name"><input value={username} onChange={e=>setUsername(e.target.value)} placeholder="Please enter user name" aria-label="User name" autoComplete="off"/></Field><Field label="Password"><Password placeholder="Please enter your password" editable value={password} onChange={setPassword}/></Field><Field label="Confirm password"><Password placeholder="Please re-enter your password" editable value={confirm} onChange={setConfirm}/></Field><Field label="Email"><input value={email} onChange={e=>setEmail(e.target.value)} type="email" placeholder="Please enter your email" aria-label="Email" autoComplete="off"/></Field></>}<button className="na-primary" type="submit" disabled={busy}>{login||reset?'Confirm':'Sign up'}</button><button className="na-cancel" type="button" onClick={()=>go(login?'Home':'Login')}>Cancel</button></form>{!reset&&<div className="na-switch">{login?"Don't have an account?":"Already have an account?"} <button onClick={()=>go(login?'Sign up':'Login')}>{login?'Sign up':'Log in'}</button></div>}<p className="na-notice" role="status">{message||(developmentSignupEnabled&&!reset?'Development accounts only. Email ownership is not verified. Use a unique test password.':login&&testEnabled?'Use only the provided test credentials.':'Account access is not enabled on this server.')}</p></section>
+ const [username,setUsername]=useState('');
+ const [password,setPassword]=useState('');
+ const [email,setEmail]=useState('');
+ const [invite,setInvite]=useState('');
+ const [confirm,setConfirm]=useState('');
+ const [message,setMessage]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [showPassword,setShowPassword]=useState(false);
+ const available=login?accountsEnabled:signupEnabled;
+
+ async function submit(event){
+  event.preventDefault();
+  if(!available||busy)return;
+  if(!login&&password!==confirm){setMessage('Passwords do not match.');return}
+  setBusy(true);
+  setMessage('');
+  try{await onAccount(login?'login':'register',{username,password,...(!login&&{email,invite})})}
+  catch(error){setMessage(error.message)}
+  finally{setBusy(false)}
+ }
+
+ return <section className="na-page">
+  <h1>{t(reset?'Forgot Password':login?'Sign in':'Sign up')}</h1>
+  {reset?<p>Password recovery is currently unavailable.</p>:<form onSubmit={submit}>
+   <label className="na-field">{t('Username')}<input required value={username} autoComplete="username" onChange={event=>setUsername(event.target.value)}/></label>
+   {!login&&<label className="na-field">{t('Email')}<input type="email" required value={email} autoComplete="email" onChange={event=>setEmail(event.target.value)}/></label>}
+   <label className="na-field">{t('Password')}<input type={showPassword?'text':'password'} required maxLength={128} minLength={login?undefined:12} value={password}
+    autoComplete={login?'current-password':'new-password'} onChange={event=>setPassword(event.target.value)}/></label>
+   <label><input type="checkbox" checked={showPassword} onChange={event=>setShowPassword(event.target.checked)}/> {t('Show password')}</label>
+   {!login&&<>
+    <label className="na-field">{t('Confirm password')}<input type="password" required autoComplete="new-password" value={confirm} onChange={event=>setConfirm(event.target.value)}/></label>
+    <label className="na-field">{t('Invitation code')}<input type="password" required maxLength={256} value={invite} onChange={event=>setInvite(event.target.value)}/></label>
+   </>}
+   <button className="na-primary" disabled={!available||busy}>{t(login?'Sign in':'Sign up')}</button>
+   {!available&&<p className="na-notice">{login?'Sign-in is currently unavailable.':'Registration is currently unavailable.'}</p>}
+   {message&&<p className="na-notice" role="status">{message}</p>}
+  </form>}
+  <div className="na-switch"><button onClick={()=>go(login?'Sign up':'Login')}>{t(login?'Sign up':'Sign in')}</button></div>
+ </section>
 }
