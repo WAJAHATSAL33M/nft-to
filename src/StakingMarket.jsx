@@ -2,14 +2,19 @@ import React, {useState} from 'react';
 import EmptyState from './EmptyState.jsx';
 
 const sections = ['Stake', 'Collection', 'My Stake'];
+const zones = ['All', 'Exclusive Zone', 'Free Zone'];
 
 export default function StakingMarket({items, history, enabled, busy, onStake, hideBalance}) {
  const [section, setSection] = useState('Stake');
+ const [zone, setZone] = useState('All');
  const [query, setQuery] = useState('');
  const [sort, setSort] = useState('');
- const [showRules, setShowRules] = useState(false);
+ const [rulesView, setRulesView] = useState('');
  const positions = history.filter(record=>record.type==='Stake' && record.position).map(record=>record.position);
- const visibleItems = items.filter(item=>item.name.toLowerCase().includes(query.trim().toLowerCase()));
+ const searchText = query.trim().toLowerCase();
+ const visibleItems = items.filter(item=>
+  (zone==='All'||item.zone===zone) && item.name.toLowerCase().includes(searchText)
+ );
  if(sort) visibleItems.sort((a,b)=>sort==='low'?a.amount-b.amount:b.amount-a.amount);
 
  return <section className="sr-page">
@@ -19,15 +24,27 @@ export default function StakingMarket({items, history, enabled, busy, onStake, h
     onClick={()=>setSection(name)}>{name}</button>)}
   </div>
   {section==='Stake'&&<>
+   <div className="sr-tabs" role="group" aria-label="Staking zones">
+    {zones.map(name=><button key={name} aria-pressed={zone===name} className={zone===name?'active':''}
+     onClick={()=>setZone(name)}>{name}</button>)}
+   </div>
    <div className="sr-content">
     <label>Search by name <input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
     <label> Sort <select value={sort} onChange={event=>setSort(event.target.value)}>
      <option value="">Default</option><option value="low">Lowest price</option><option value="high">Highest price</option>
     </select></label>
-    <button className="sr-info" aria-label="Staking rules" aria-expanded={showRules} onClick={()=>setShowRules(value=>!value)}>i</button>
-    {showRules&&<p className="sr-info-box">Staking is available in the test environment. Test positions use the configured amount and duration. No real funds or rewards are involved.</p>}
+    <button className="sr-info" aria-label="Staking rules" aria-expanded={!!rulesView} onClick={()=>setRulesView(value=>value?'':'Overview')}>i</button>
+    {rulesView&&<div className="sr-info-box">
+     <div className="sr-tabs" role="group" aria-label="Staking information">
+      {['Overview','Rules'].map(view=><button key={view} aria-pressed={rulesView===view}
+       onClick={()=>setRulesView(view)}>{view}</button>)}
+     </div>
+     <p>{rulesView==='Overview'
+      ?'Browse Nova Love’s simulated staking offers and review your positions in My Stake.'
+      :'Test positions use the configured level, amount, fee and duration. No real funds or rewards are involved.'}</p>
+    </div>}
    </div>
-   {visibleItems.length===0&&<EmptyState/>}
+   {visibleItems.length===0&&(zone!=='All'&&!searchText?<p className="sr-info-box">No test offers are configured for this zone.</p>:<EmptyState/>)}
    {visibleItems.map(item=><article className="sr-order" key={item.id}>
     {item.image&&<img className="tm-art" src={item.image} alt={item.name}/>}
     <h2>{item.name}</h2><p>{item.description}</p>
