@@ -8,7 +8,7 @@ import './AssetsPage.css';
 function WalletIcon({kind}){return <ReferenceIcon name={kind}/>;}
 function Coin({nova=false}){return <TokenIcon currency={nova?'NOVA':'USDT'} className="aw-coin"/>}
 function Balance({currency,total,earn,hidden,nova}){const v=x=>hidden?'••••':privateDesignPreview?x:'—';return <section className="aw-balance"><h2>Assets({currency})</h2><strong className="aw-total">{v(total)}</strong><div className="aw-metrics">{[['Total Earnings',earn],['Withdrawn','0'],['Undrawn','0']].map(([label,n])=><div key={label}><strong><Coin nova={nova}/> {v(n)}</strong><small>{label}</small></div>)}</div></section>}
-export default function AssetsPage({go,hideBalance,history=[]}){
+export default function AssetsPage({go,hideBalance,history=[],collection}){
  const [help,setHelp]=useState(false),[expanded,setExpanded]=useState(false);
  const rows=history.filter(r=>['Deposit','Withdraw','Reward'].includes(r.type));
  return <section className="aw-page">
@@ -18,5 +18,6 @@ export default function AssetsPage({go,hideBalance,history=[]}){
  <section className="aw-actions" aria-label="Wallet actions">{['Deposit','Withdraw','Settings'].map(kind=><button key={kind} onClick={()=>go(kind)}><span><WalletIcon kind={kind}/></span>{kind}</button>)}</section>
  <div className="aw-history-head"><h2>History</h2><button onClick={()=>{setExpanded(v=>!v)}} aria-expanded={expanded}>{expanded?'Recent':'All'} ›</button></div>
  <section className="aw-history">{privateDesignPreview&&<article className="aw-history-row"><div><strong>Trial fund</strong><time>2026/12/06 00:55:23</time></div><div><b className="aw-positive">{hideBalance?'••••':'+150'}</b><span className="aw-status">Test · Success</span></div></article>}{(expanded?rows:rows.slice(0,3)).map((r,i)=><article key={i} className="aw-history-row"><div><strong>{hideBalance?r.type:r.text}</strong><time>{r.date}</time></div><span className="aw-status">Simulated</span></article>)}{!privateDesignPreview&&!rows.length&&<EmptyState/>}{expanded&&<button className="aw-record-link" onClick={()=>go('Records')}>View transaction records ›</button>}</section>
+ {collection&&<section className="aw-collections"><div className="aw-history-head"><h2>All Collections</h2><button onClick={()=>go('NFT Gallery')}>View all ›</button></div>{collection}</section>}
  </section>
 }
