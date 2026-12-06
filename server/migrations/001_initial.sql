@@ -22,3 +22,6 @@ CREATE TABLE IF NOT EXISTS accounts (
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT IGNORE INTO schema_migrations(version) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS development_account_sessions (token CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,account_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,expires BIGINT NOT NULL, INDEX idx_dev_expiry(expires), FOREIGN KEY(account_id) REFERENCES accounts(id) ON DELETE CASCADE) ENGINE=InnoDB;
+INSERT IGNORE INTO schema_migrations(version) VALUES (2);
