@@ -1,3 +1,4 @@
+import {DepositPage,WithdrawPage} from './WalletPages.jsx';
 import ProfileAvatar from './ProfileAvatar.jsx';
 import {SettingsHome,GoogleSettings,UserSettings} from './SettingsPages.jsx';
 import {TokenIcon} from './TokenIcon.jsx';
@@ -132,8 +133,8 @@ export default function App(){
  case 'NFT Gallery':return nftGallery();
  case 'Verify':return verify();
  case 'My':return my();
- case 'Deposit':return <>{serviceHero('Deposit USDT','Wallet connection required','Assets')}<Card className="service-form"><Dropdown label="Deposit Chain" value={network} onChange={setNetwork} options={['USDT-TRON','USDT-BEP-20']}/><h3>Deposit information</h3><div className="security-warning">Demo wallet: no deposit address or QR code is active. Do not send money.</div><div className="qr-disabled">WALLET NOT CONNECTED</div><Action onClick={demo}>Deposit unavailable</Action></Card></>;
- case 'Withdraw':return <>{serviceHero('Withdraw USDT','Secure transfer preview','Assets')}<Card className="service-form"><Dropdown label="Chain Transfer" value={network} onChange={setNetwork} options={['USDT-TRON','USDT-BEP-20']}/>{field('address','Withdraw Address')}{field('amount','Amount','number')}<Card><div className="between"><span>Available Balance</span><span>Demo only</span></div><p className="muted">Withdrawal minimum and fees are not configured.</p></Card>{field('code','Email Verification Code')}<Action onClick={demo}>Withdrawal unavailable</Action></Card></>;
+ case 'Deposit':return <DepositPage go={go}/>;
+ case 'Withdraw':return <WithdrawPage go={go}/>;
  case 'Settings':return <SettingsHome go={go} displayName={displayName} points={points} notify={notify}/>;
  case 'Profile':return <UserSettings go={go} displayName={displayName} onSave={name=>demoApi('profile',{name})}/>;
  case 'Change Password':return <section className="account-v4"><Card className="account-form"><div className="reward-art"><Icon name="Reserve"/></div><h3>Password management</h3><p>A verified authentication service must be connected before you can change a password. Do not enter real credentials in this demo.</p><button className="gradient-btn" disabled>Change password unavailable</button></Card></section>;
@@ -154,10 +155,10 @@ export default function App(){
  default:return <Empty/>;
  }}
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Verify','Reserve'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
- return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':page==='Stake'?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':'site-frame'}>
+ return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':page==='Stake'?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
  <Header go={go} notify={notify}/>
  {!(privateDesignPreview)&&<aside className="site-preview-notice" role="note">Preview · Sample figures and simulated activity. No real funds or trades.</aside>}
- <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
+ <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}{page!=='Home'&&<Footer/>}</main>
  <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>
  {toast&&<div className="toast" role="status">{toast}</div>}
