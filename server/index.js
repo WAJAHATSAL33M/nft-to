@@ -86,8 +86,20 @@ app.post('/api/demo/reserve',sandboxRoute((req,res)=>{
  const date=new Date().toISOString().slice(0,10);
  req.demo.walletBalance-=amount;
  req.demo.nextRoundAt=Date.now()+market.reservation.roundSeconds*1000;
- req.demo.reservations.push({amount,date,status:'simulation',nextRoundAt:req.demo.nextRoundAt});
- req.demo.records.unshift({text:'Reservation simulation — '+amount,date,type:'Reservation',nextRoundAt:req.demo.nextRoundAt});
+ const nft={id:randomUUID(),name:'RWP_'+randomBytes(3).toString('hex').toUpperCase(),image:'/market-art/2.webp?v=hd2',value:amount,status:'held'};
+ req.demo.reservations.push({amount,date,status:'simulation',nextRoundAt:req.demo.nextRoundAt,nft});
+ req.demo.records.unshift({text:'Reservation simulation — '+amount,date,type:'Reservation',nextRoundAt:req.demo.nextRoundAt,nft});
+ res.json(req.demo);
+}));
+app.post('/api/demo/reservation-sell',sandboxRoute((req,res)=>{
+ const item=req.demo.reservations.find(r=>r.nft?.id===req.body?.id);
+ if(!item||item.nft.status!=='held')return res.status(409).json({error:'Test collectible is unavailable or already sold.'});
+ if(req.demo.walletBalance+item.amount>1000)return res.status(400).json({error:'Test wallet limit reached.'});
+ item.nft.status='sold';
+ const record=req.demo.records.find(r=>r.type==='Reservation'&&r.nft?.id===item.nft.id);
+ if(record)record.nft.status='sold';
+ req.demo.walletBalance=Math.round((req.demo.walletBalance+item.amount)*100)/100;
+ req.demo.records.unshift({type:'Test sale',text:'Simulated collectible returned — '+item.nft.name,date:new Date().toISOString(),amount:item.amount});
  res.json(req.demo);
 }));
 app.post('/api/demo/stake-preview',sandboxRoute((req,res)=>{
