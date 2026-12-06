@@ -3,3 +3,8 @@ dist/
 .env
 .DS_Store
 coverage/
+
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
