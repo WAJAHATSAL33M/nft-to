@@ -7,12 +7,12 @@ function Coin(){return <TokenIcon className="sr-coin"/>}
 const previewOrder={draw:'2026/12/06 00:58:33',order:'RLSZ0947869076',reserved:'2026/12/06 00:58:21',item:'Becoming_034232',price:'113.84'};
 function Clock(){const [now,setNow]=useState(()=>new Date());useEffect(()=>{const i=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(i)},[]);const formatted=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);return <div className="sr-clock">GMT+05:00 {formatted}</div>}
 function OrderArt(){return <svg viewBox="0 0 72 72" aria-label="Illustrative abstract gold sculpture" role="img"><defs><linearGradient id="sr-gold" x2="1" y2="1"><stop stopColor="#fff1cf"/><stop offset="1" stopColor="#b98954"/></linearGradient></defs><rect width="72" height="72" rx="6" fill="#e5d3bc"/><circle cx="36" cy="32" r="26" fill="none" stroke="#bba387"/><path d="M22 11l26 4 10 20-7 21-15 5-17-14-5-20z" fill="url(#sr-gold)" stroke="#fff3d8"/><path d="M35 13v44M18 32l35 1M25 37l7-5m9 0 8 5M36 31l-4 13h9" fill="none" stroke="#8d765d" strokeWidth="2"/></svg>}
-export default function StakePage({tab,setTab,go,hideBalance,config,reserveAmount,setReserveAmount,onReserve,busy,history=[]}){
+export default function StakePage({tab,setTab,go,hideBalance,config,reserveAmount,setReserveAmount,onReserve,busy,history=[],walletBalance=0}){
  const min=config.reservation?.min||50,max=config.reservation?.max||150;
  const [info,setInfo]=useState(false);
  const money=x=>hideBalance?'••••':privateDesignPreview?x:'—';
  const reservations=history.filter(x=>x.type==='Reservation');
- const stats=[['Today Earnings',money('0'),'#7bcbe9'],['Cumulative Income',money('2.04'),'#88d6b4'],['Team Benefits',money('0'),'#c8a8e9'],['Reservation range',min+' ~ '+max,'#f2ac9a'],['Wallet Balance',money('152.04'),'#8dd7dc'],['Balance for Reservation',money('152.04'),'#c8a6dc']];
+ const stats=[['Today Earnings',money('0'),'#7bcbe9'],['Cumulative Income',money('0'),'#88d6b4'],['Team Benefits',money('0'),'#c8a8e9'],['Reservation range',min+' ~ '+max,'#f2ac9a'],['Wallet Balance',hideBalance?'••••':walletBalance.toFixed(2),'#8dd7dc'],['Balance for Reservation',money('152.04'),'#c8a6dc']];
  return <section className="sr-page">
  <div className="sr-summary">{stats.map(([label,value,color])=><div key={label} className="sr-stat" style={{'--sr-accent':color}}><span>{label}</span><strong>{value}</strong></div>)}</div>
  <div className="sr-tabs" role="group" aria-label="Stake sections">{["Today's","Reserve","Collection"].map(name=><button key={name} aria-pressed={tab===name} className={tab===name?'active':''} onClick={()=>{setTab(name);setInfo(false)}}>{name}</button>)}</div>

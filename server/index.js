@@ -1,4 +1,4 @@
-import {timingSafeEqual,randomUUID} from 'node:crypto';
+import {timingSafeEqual,randomUUID,randomBytes} from 'node:crypto';
 import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import express from 'express';
 import cors from 'cors';
@@ -13,12 +13,23 @@ const cfg=Object.freeze({name:'NOVA LOVE NFT',mode:'demo',walletNetworks:['USDT-
 const catalog=[{id:'rwp-002216',name:'RWP_002216',price:31.38,symbol:'🏛️'},{id:'rwp-013991',name:'RWP_013991',price:144.76,symbol:'🪐'},{id:'rwp-025352',name:'RWP_025352',price:70.52,symbol:'🏺'},{id:'rwp-013496',name:'RWP_013496',price:59.34,symbol:'💎'}];
 // Isolated, non-monetary sandbox sessions. Never use this store as a financial ledger.
 const sessions=new Map();
+const testEnabled=process.env.ENABLE_TEST_ACCOUNTS==='true';
+const testTTL=8*60*60*1000;
+app.post('/api/test/login',(req,res)=>{
+ if(!testEnabled)return res.status(503).json({error:'Test accounts are not enabled on this server.'});
+ if(req.body?.username!=='nova-test'||req.body?.password!=='NovaTest2026!')return res.status(401).json({error:'Incorrect test account credentials.'});
+ for(const [key,s] of sessions)if(s.expiresAt<=Date.now())sessions.delete(key);
+ if(sessions.size>=10000)return res.status(503).json({error:'Test capacity reached'});
+ const token=randomBytes(32).toString('hex'),date=new Date().toISOString();
+ const account={expiresAt:Date.now()+testTTL,points:0,lastCheckIn:null,walletBalance:150,novaBalance:0,records:[{text:'Trial fund — 150 test USDT',date,type:'Deposit',amount:150},{text:'Sample NFT order — Becoming_034232',date,type:'Buy'}],reservations:[],profile:{name:'Nova Test'}};
+ sessions.set(token,account);res.set('Cache-Control','no-store');res.json({token,state:account});
+});
 function sandbox(req,res,next){
- const token=req.get('x-demo-session');
- if(!token||!/^[a-f0-9]{32}$/.test(token))return res.status(400).json({error:'Invalid demo session'});
- if(!sessions.has(token)){if(sessions.size>=10000)return res.status(503).json({error:'Demo capacity reached'});sessions.set(token,{points:0,lastCheckIn:null,records:[],reservations:[],profile:{name:'Nova Guest'}})}
- req.demo=sessions.get(token);next();
+ const token=req.get('x-demo-session'),account=token&&sessions.get(token);
+ if(!testEnabled||!account||account.expiresAt<=Date.now()){if(account)sessions.delete(token);return res.status(401).json({error:'Please log in to a test account.'})}
+ res.set('Cache-Control','no-store');req.demo=account;req.testToken=token;next();
 }
+app.post('/api/test/logout',sandbox,(req,res)=>{sessions.delete(req.testToken);res.json({ok:true})});
 app.get('/api/demo/state',sandbox,(req,res)=>res.json(req.demo));
 app.post('/api/demo/check-in',sandbox,(req,res)=>{
  const day=new Date().toISOString().slice(0,10);
@@ -30,8 +41,10 @@ app.post('/api/demo/check-in',sandbox,(req,res)=>{
 app.post('/api/demo/reserve',sandbox,(req,res)=>{
  const amount=req.body.amount;
  if(!Number.isInteger(amount)||amount<cfg.reservation.min||amount>cfg.reservation.max||amount%10!==0)return res.status(400).json({error:'Choose a valid demo reservation amount'});
+ if(amount>req.demo.walletBalance)return res.status(400).json({error:'Insufficient test balance'});
  if(req.demo.reservations.length>=100)return res.status(429).json({error:'Demo reservation limit reached'});
  const date=new Date().toISOString().slice(0,10);
+ req.demo.walletBalance-=amount;
  req.demo.reservations.push({amount,date,status:'simulation'});
  req.demo.records.unshift({text:'Reservation simulation — '+amount,date,type:'Reservation'});
  res.json(req.demo);
@@ -50,7 +63,7 @@ try{const saved=JSON.parse(readFileSync(popupFile,'utf8'));if(validatePopup(save
 function popupAdmin(req,res,next){const expected=process.env.POPUP_ADMIN_TOKEN;if(!expected||expected.length<24)return res.status(503).json({error:'Configure POPUP_ADMIN_TOKEN on the server (minimum 24 characters).'});const actual=req.get('authorization')||'';const a=Buffer.from(actual),b=Buffer.from('Bearer '+expected);if(a.length!==b.length||!timingSafeEqual(a,b))return res.status(401).json({error:'Invalid admin token'});next()}
 app.get('/api/admin/popup',popupAdmin,(_req,res)=>{res.set('Cache-Control','no-store');res.json(popupConfig)});
 app.put('/api/admin/popup',popupAdmin,(req,res)=>{const x=req.body;if(!validatePopup(x))return res.status(400).json({error:'Invalid popup configuration'});const next={enabled:x.enabled,placement:x.placement,title:x.title.trim(),lines:x.lines,closeText:x.closeText,ctaText:x.ctaText,cta:x.cta,frequency:x.frequency,id:randomUUID()};try{writeFileSync(popupFile+'.tmp',JSON.stringify(next,null,2),{mode:0o600});renameSync(popupFile+'.tmp',popupFile);popupConfig=next;res.json(next)}catch{return res.status(500).json({error:'Unable to persist popup configuration'})}});
-app.get('/api/config',(_req,res)=>{res.set('Cache-Control','no-store');res.json({...cfg,stakePopup:popupConfig})});
+app.get('/api/config',(_req,res)=>{res.set('Cache-Control','no-store');res.json({...cfg,stakePopup:popupConfig,testAccountsEnabled:testEnabled})});
 app.get('/api/catalog',(_req,res)=>res.json({items:catalog,source:'illustrative demo data'}));
 app.get('/api/session',(_req,res)=>res.json({authenticated:false,displayName:'Nova Guest',walletBalance:null,currency:'USDT',realMoneyEnabled:false}));
 app.post('/api/:operation', (req,res)=>{const operations=['deposit','withdraw','stake','reserve','subscribe','claim-reward','verify-ad','authenticate','change-password'];if(!operations.includes(req.params.operation))return res.status(404).json({error:'Unknown API operation'});return res.status(501).json({ok:false,error:'Demo only. A verified production integration is required before this operation is available.',operation:req.params.operation});});
