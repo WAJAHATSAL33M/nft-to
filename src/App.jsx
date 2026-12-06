@@ -1,21 +1,14 @@
 import React,{useEffect,useState} from 'react';
 import Brand,{BrandSymbol} from './Brand.jsx';
 import ReferenceIcon from './ReferenceIcon.jsx';
+import NftImage from './NftImage.jsx';
 import HomePage from './HomePage.jsx';
 import EarnPage from './EarnPage.jsx';
 import StakePage from './StakePage.jsx';
 
 const NAV=['Home','Earn','Stake','Assets','My'];
-const ART=[
- {id:'rwp-002216',name:'RWP_002216',price:'31.38',symbol:'🏛️'},
- {id:'rwp-013991',name:'RWP_013991',price:'144.76',symbol:'🪐'},
- {id:'rwp-025352',name:'RWP_025352',price:'70.52',symbol:'🏺'},
- {id:'rwp-013496',name:'RWP_013496',price:'59.34',symbol:'💎'}
-];
-const PIECES=[
- {name:'Nova Galaxy',price:'213',symbol:'🪐'}, {name:'Crystal World',price:'203',symbol:'🔮'},
- {name:'Future City',price:'203',symbol:'🏙️'}, {name:'Starlight',price:'203',symbol:'✨'}
-];
+const ART=[0,1,2,3].map((id,i)=>({id,nounId:id,name:'Noun #'+id,price:['31.38','144.76','70.52','59.34'][i]}));
+const PIECES=[4,5,6,7].map((id,i)=>({id,nounId:id,name:'Noun #'+id,price:['213','203','200','218'][i]}));
 const demoWarning='This is a preview only. No real funds, NFTs, identity checks or ad rewards are processed.';
 function Logo({large=false,badge=false}){
  const uid=large?'large':'small';
@@ -46,7 +39,7 @@ function Tether(){return <span className="tether-mark" aria-label="USDT"><svg vi
 function Card({children,className=''}){return <section className={'panel '+className}>{children}</section>}
 function Empty({label='No information'}){return <div className="empty"><div className="empty-illustration">▱</div><span>{label}</span></div>}
 function Metric({name,value}){return <div className="metric"><span>{name}</span><b>{value}</b></div>}
-function NftCard({item,onSelect}){return <article className="nft-card asset-product"><div className="nft-image"><span className="asset-artwork" aria-hidden="true">{item.symbol}</span><small className="asset-preview-tag">Preview</small></div><div className="nft-info"><strong>{item.name}</strong><span className="asset-price-label">Illustrative price</span><div className="asset-price"><Tether/><b>{Number(item.price).toFixed(2)}</b><small>USDT</small></div><Action onClick={()=>onSelect(item)}>View details</Action></div></article>}
+function NftCard({item,onSelect}){return <article className="nft-card asset-product"><div className="nft-image"><NftImage key={item.nounId} id={item.nounId} className="asset-nft-photo"/><small className="asset-preview-tag">Preview</small></div><div className="nft-info"><strong>{item.name}</strong><span className="asset-price-label">Nouns DAO · CC0 · Illustrative price</span><div className="asset-price"><Tether/><b>{Number(item.price).toFixed(2)}</b><small>USDT</small></div><Action onClick={()=>onSelect(item)}>View details</Action></div></article>}
 function TextInput({label,type='text',placeholder='',value,onChange}){return <label className="field">{label}<input type={type} placeholder={placeholder||label} value={value} onChange={e=>onChange(e.target.value)}/></label>}
 function Dropdown({label,value,onChange,options}){return <label className="field">{label}<select value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
 function LinkRow({name,onClick,detail='›'}){return <button className="link-row" onClick={onClick}><span>{name}</span><span>{detail}</span></button>}

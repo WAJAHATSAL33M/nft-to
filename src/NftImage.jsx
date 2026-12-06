@@ -1,0 +1,2 @@
+import React,{useState} from 'react';
+export default function NftImage({id,className=''}){const [failed,setFailed]=useState(false);return failed?<span className={'real-nft-unavailable '+className} role="img" aria-label={'Noun #'+id+' artwork unavailable'}>Artwork unavailable</span>:<img className={'real-nft-image '+className} src={'https://noun.pics/'+id+'.png'} alt={'Noun #'+id+' by Nouns DAO'} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>;}
