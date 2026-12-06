@@ -1,3 +1,4 @@
+import ReferralPage from './ReferralPage.jsx';
 import OrderDetails from './OrderDetails.jsx';
 import {DepositPage,WithdrawPage} from './WalletPages.jsx';
 import ProfileAvatar from './ProfileAvatar.jsx';
@@ -142,7 +143,7 @@ export default function App(){
  case 'Security':return <GoogleSettings go={go} notify={notify}/>;
  case 'Subscribe':return <><div className="finance-art">💠</div>{field('amount','Amount','number')}<Card><div className="between"><span>Wallet balance</span><b>Demo only</b></div><p className="muted">Reward rates and subscription limits are not configured.</p></Card><Action onClick={demo}>Subscription unavailable</Action></>;
  case 'My Team':return <>{serviceHero('My Team','Community overview','Team')}<div className="metrics">{['Members','Active members','Community rewards'].map(n=><Metric key={n} name={n} value="0"/>)}</div><Card><h3>Community activity</h3><Empty label="No team members yet"/><Action onClick={()=>go('Referral')}>Invite a member</Action></Card></>;
- case 'Referral':return <>{serviceHero('Team invitation','Preview your invitation code','Team')}<Card className="service-form"><h3>Your demo invitation code</h3><div className="referral-code">NOVA-{session.slice(0,8).toUpperCase()}</div><Action onClick={async()=>{try{await navigator.clipboard.writeText('NOVA-'+session.slice(0,8).toUpperCase());notify('Demo code copied')}catch{notify('Copy the displayed code manually')}}}>Copy invitation code</Action><p className="muted">Preview only. Codes do not register members or earn commissions.</p></Card></>;
+ case 'Referral':return <ReferralPage go={go} displayName={displayName} session={session} notify={notify} hideBalance={hideBalance}/>;
  case 'My Bid':return <>{serviceHero('My Bid','Track your NFT bidding activity','Bid')}<Tabs items={['All','Processing','Completed']} value={range} onChange={setRange}/>{activityRows(history.filter(x=>x.type==='Bid'))}<Action onClick={()=>go('Assets')}>Browse collection</Action></>;
  case 'Orders':return <>{serviceHero('My Orders','Track your collection orders','Assets')}<div className="metrics">{['Orders','Bought','Sold'].map(n=><Metric key={n} name={n} value="0"/>)}</div>{activityRows(history.filter(x=>['Buy','Sold'].includes(x.type)))}</>;
  case 'Details':return <OrderDetails go={go} displayName={displayName} points={points} hideBalance={hideBalance} history={history}/>;
@@ -156,10 +157,10 @@ export default function App(){
  default:return <Empty/>;
  }}
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Verify','Reserve'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
- return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':page==='Stake'?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':page==='Details'?'site-frame order-details-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
+ return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':page==='Stake'?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':page==='Details'?'site-frame order-details-frame':page==='Referral'?'site-frame referral-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
  <Header go={go} notify={notify}/>
  {!(privateDesignPreview)&&<aside className="site-preview-notice" role="note">Preview · Sample figures and simulated activity. No real funds or trades.</aside>}
- <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
+ <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}{page!=='Home'&&<Footer/>}</main>
  <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>
  {toast&&<div className="toast" role="status">{toast}</div>}
