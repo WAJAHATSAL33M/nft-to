@@ -138,7 +138,7 @@ export default function App(){
  default:return <Empty/>;
  }}
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Verify','Reserve'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
- return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':'site-frame'}>
+ return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':'site-frame'}>
  <Header go={go} notify={notify}/>
  {!(privateDesignPreview)&&<aside className="site-preview-notice" role="note">Preview · Sample figures and simulated activity. No real funds or trades.</aside>}
  <main className="page-content with-nav">{!['Home',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
