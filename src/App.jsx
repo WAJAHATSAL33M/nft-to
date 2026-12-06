@@ -1,4 +1,3 @@
-import OwnerSetup from './OwnerSetup.jsx';
 import {HomeIcon,HomeTabIcon} from './HomeArtwork.jsx';
 import MemberMission from './MemberMission.jsx';
 import StakingMarket from './StakingMarket.jsx';
@@ -89,7 +88,7 @@ function Footer(){return <footer>Nova Love NFT</footer>}
 
 export default function App(){return <LocaleProvider><AppContent/></LocaleProvider>}
 function AppContent(){const {t}=useLocale();
- const [page,setPage]=useState(()=>window.location.hash==='#owner-setup'?'Owner setup':'Home');
+ const [page,setPage]=useState(()=>window.location.hash==='#login'?'Login':'Home');
  const [hideBalance,setHideBalance]=useState(()=>localStorage.getItem('nova-hide-balance')==='true');
  useEffect(()=>{localStorage.setItem('nova-hide-balance',String(hideBalance))},[hideBalance]);
  const [history,setHistory]=useState([]);
@@ -130,8 +129,8 @@ function AppContent(){const {t}=useLocale();
  useEffect(()=>{fetch('/api/config').then(r=>r.ok?r.json():null).then(x=>{if(x?.mode==='demo')setConfig(x)}).catch(()=>{})},[]);
  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),3200);return()=>clearTimeout(timer)},[toast]);
  function notify(msg){setToast(msg)}
- function go(name){if(name==='Check-in Task')setCheckInSource(page==='Points'?'Points':'My');if(!signedIn&&!['Home','Login','Sign up','Forgot Password','Owner setup'].includes(name)){setNextPage(name);setPage('Login')}else setPage(name);window.scrollTo({top:0,behavior:'instant'})}
- async function accountLogin(path,body){const r=await fetch('/api/account/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const x=await r.json();if(!r.ok)throw Error(x.error||'Account unavailable');applyState(x.state);setSignedIn(true);setPage(nextPage);window.scrollTo(0,0)}
+ function go(name){if(name==='Check-in Task')setCheckInSource(page==='Points'?'Points':'My');if(!signedIn&&!['Home','Login','Sign up','Forgot Password'].includes(name)){setNextPage(name);setPage('Login')}else setPage(name);window.scrollTo({top:0,behavior:'instant'})}
+ async function accountLogin(path,body){const r=await fetch('/api/account/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const x=await r.json();if(!r.ok)throw Error(x.error||'Account unavailable');applyState(x.state);setSignedIn(true);setPage(nextPage);if(window.location.hash==='#login')window.history.replaceState(null,'',window.location.pathname+window.location.search);window.scrollTo(0,0)}
  async function logout(){setAccountUid('');setSignedIn(false);setHistory([]);setPoints(0);setWalletBalance(0);setDisplayName('Nova Guest');setNextPage('My');setPage('Login');try{await fetch('/api/account/logout',{method:'POST'})}catch{notify('Local session ended. Server logout could not be confirmed.')}}
 
  function update(name,value){setForm(v=>({...v,[name]:value}))}
@@ -167,7 +166,7 @@ function AppContent(){const {t}=useLocale();
  function records(){const now=Date.now(),today=new Date().toISOString().slice(0,10);const items=history.filter(r=>{if(recordType!=='All'&&r.type!==recordType)return false;if(recordPeriod==='All')return true;const d=Date.parse(r.date);if(!Number.isFinite(d))return false;if(recordPeriod==='Today')return new Date(d).toISOString().slice(0,10)===today;return d<=now&&d>=now-(recordPeriod==='Week'?7:30)*86400000});return <section className="account-v4"><div className="account-summary"><div className="between"><span>Transaction records</span><Icon name="Details"/></div><h2>{history.length} <small>RECORDS</small></h2><p>Demo account activity only</p></div><Card className="record-filter"><Dropdown label="Transaction type" value={recordType} onChange={setRecordType} options={['All','Buy','Sold','Reservation','Reward','Deposit','Withdraw']}/><div className="account-tabs" role="group" aria-label="Record date range">{['All','Today','Week','Month'].map(x=><button key={x} aria-pressed={recordPeriod===x} className={recordPeriod===x?'selected':''} onClick={()=>setRecordPeriod(x)}>{x}</button>)}</div></Card><Card className="account-services"><div className="between"><h3>Activity history</h3><small>{items.length} records</small></div>{items.length?items.map((x,i)=><div className="account-service-row" key={i}><span className="account-service-icon"><Icon name={x.type==='Reward'?'Gem':'Details'}/></span><span className="account-service-text"><strong>{hideBalance?(x.type||'Activity')+' simulation':x.text}</strong><small>{x.date}</small></span><span className="reward-status">Demo</span></div>):<div className="account-empty"><EmptyState description="No matching records"/><button className="outline-btn" onClick={()=>{setRecordType('All');setRecordPeriod('All')}}>Reset filters</button></div>}</Card></section>}
  function serviceHero(title,description,icon){return <div className="premium-hero service-hero"><span>NOVA LOVE · ACCOUNT</span><h2>{title}</h2><p>{description}</p><div className="premium-orb"><Icon name={icon}/></div></div>}
  function activityRows(items){return items.length?<Card>{items.map((x,i)=><div className="record" key={i}><span>{x.text}</span><small>{x.date}</small></div>)}</Card>:<Card><Empty label="No records yet"/></Card>}
- function inner(){if(!signedIn&&!['Home','Login','Sign up','Forgot Password','Owner setup'].includes(page))return <AuthPages page="Login" go={go} onAccount={accountLogin} accountsEnabled={config.accountsEnabled} signupEnabled={config.signupEnabled}/>;switch(page){
+ function inner(){if(!signedIn&&!['Home','Login','Sign up','Forgot Password'].includes(page))return <AuthPages page="Login" go={go} onAccount={accountLogin} accountsEnabled={config.accountsEnabled} signupEnabled={config.signupEnabled}/>;switch(page){
  case 'Home':return home();
  case 'Stake':return <StakingMarket items={config.testNFTs||[]} history={history} enabled={config.testAccountsEnabled&&!!session&&!accountUid} busy={busy} hideBalance={hideBalance} onStake={id=>requestService('stake-preview',{id})}/>;
  case 'Reserve':return reserve();
@@ -200,17 +199,16 @@ function AppContent(){const {t}=useLocale();
  case 'Announcement':return <AnnouncementPage/>;
  case 'Test Market Admin':return <TestMarketAdmin onSaved={x=>setConfig(c=>({...c,reservation:x.reservation,testNFTs:x.nfts.filter(n=>n.enabled)}))}/>;
  case 'Popup Admin':return <PopupAdmin onSaved={popup=>setConfig(c=>({...c,stakePopup:popup}))}/>;
- case 'Owner setup':return <OwnerSetup onAccount={accountLogin} go={go}/>;
  case 'Login':case 'Sign up':case 'Forgot Password':return <AuthPages key={page} page={page} go={go} onAccount={accountLogin} accountsEnabled={config.accountsEnabled} signupEnabled={config.signupEnabled}/>;
  case 'Menu':return <>{['Home',...NAV,'Login','Sign up','Deposit','Withdraw','Records','Settings',].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
  default:return <Empty/>;
  }}
  const back=()=>go(page==='Check-in Task'?checkInSource:financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Level','Points','Community Orders'].includes(page)?'My':'Home');
- return <div className={['Login','Sign up','Forgot Password','Owner setup'].includes(page)?'site-frame auth-reference-frame':page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':['Stake','Reserve'].includes(page)?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':page==='Details'?'site-frame order-details-frame':page==='Referral'?'site-frame referral-reference-frame':['Community Contributions','Community Enthusiasts'].includes(page)?'site-frame community-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
+ return <div className={['Login','Sign up','Forgot Password'].includes(page)?'site-frame auth-reference-frame':page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':['Stake','Reserve'].includes(page)?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':page==='Details'?'site-frame order-details-frame':page==='Referral'?'site-frame referral-reference-frame':['Community Contributions','Community Enthusiasts'].includes(page)?'site-frame community-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
  <Header go={go} notify={notify} signedIn={signedIn} page={page}/>
- <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts','Login','Sign up','Forgot Password','Owner setup',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
- {inner()}{!['Home','Login','Sign up','Forgot Password','Owner setup'].includes(page)&&<Footer/>}</main>
- {!["Login","Sign up","Forgot Password","Owner setup"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon">{page==='Home'?<HomeTabIcon name={x}/>:<DashboardNavIcon name={x} active={page===x}/>}</span>{t(x)}</button></React.Fragment>)}</nav>}
+ <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts','Login','Sign up','Forgot Password',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
+ {inner()}{!['Home','Login','Sign up','Forgot Password'].includes(page)&&<Footer/>}</main>
+ {!["Login","Sign up","Forgot Password"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon">{page==='Home'?<HomeTabIcon name={x}/>:<DashboardNavIcon name={x} active={page===x}/>}</span>{t(x)}</button></React.Fragment>)}</nav>}
  <dialog ref={serviceDialog} className="sr-reserve-modal" aria-labelledby="service-unavailable" onClose={()=>setServiceUnavailable(false)}>
   <h2 id="service-unavailable">Service currently not available.</h2>
   <form method="dialog"><button className="gradient-btn" autoFocus>OK</button></form>

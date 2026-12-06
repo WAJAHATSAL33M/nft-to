@@ -1,17 +1,16 @@
-import {ownerActivationDigest,ownerReferralDigest,ownerUsername} from './owner-release.js';
+import {creatorUsername,primaryOrigin} from './creator-account.js';
 import {verificationEnabled,normalizeEmail,sendVerificationCode,checkVerificationCode} from './account-verification.js';
 import {randomBytes,randomUUID,scrypt,timingSafeEqual,createHash} from 'node:crypto';
 import {promisify} from 'node:util';
 import {connect,getSetting} from './database.js';
 const derive=promisify(scrypt);
 const hash=v=>createHash('sha256').update(v).digest('hex');
-const primaryOrigin='https://adbfuture.xyz';
 const appOrigin=()=>new URL(process.env.APP_URL||primaryOrigin).origin;
 export function accountsEnabled(){
  if(!['production','staging'].includes(process.env.APP_ENV||'production'))return false;
  try{return new URL(appOrigin()).protocol==='https:'}catch{return false}
 }
-export const signupEnabled=()=>accountsEnabled();
+export const signupEnabled=()=>accountsEnabled()&&verificationEnabled();
 const cookie={httpOnly:true,secure:true,sameSite:'strict',path:'/',maxAge:86400000};
 const name='__Host-nova-account';
 function token(req){return (req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||''}
@@ -34,36 +33,6 @@ function state(row){return {uid:row.id,profile:{name:row.username},emailVerified
 async function issue(res,row){const raw=randomBytes(32).toString('hex');await (await connect()).execute('INSERT INTO development_account_sessions(token,account_id,expires) VALUES(?,?,?)',[hash(raw),row.id,Date.now()+86400000]);res.cookie(name,raw,cookie);res.json({state:state(row)})}
 export function installAccounts(app){
  app.use('/api/account',guard);
- app.post('/api/account/owner-setup',limit,wrap(async(req,res)=>{
-  if(req.get('origin')!==primaryOrigin)return res.status(403).json({error:'Owner activation is available only on the main website.'});
-  const {activationCode,email:rawEmail,password}=req.body||{};
-  if(!matchesDigest(activationCode,ownerActivationDigest))return res.status(403).json({error:'Invalid activation code.'});
-  const email=normalizeEmail(rawEmail);
-  if(!email||typeof password!=='string'||password.length<12||password.length>128)
-   return res.status(400).json({error:'Enter a valid email and a password of at least 12 characters.'});
-  const id=randomUUID();
-  const passwordValue=await passwordHash(password);
-  const connection=await (await connect()).getConnection();
-  try{
-   await connection.beginTransaction();
-   const [claim]=await connection.execute('INSERT IGNORE INTO settings(name,value) VALUES(?,?)',
-    ['account.ownerActivated',JSON.stringify(id)]);
-   if(!claim.affectedRows){
-    await connection.rollback();
-    return res.status(409).json({error:'Owner activation was already completed. Sign in to continue.'});
-   }
-   await connection.execute("INSERT INTO accounts(id,username,email,password_hash,status) VALUES(?,?,?,?,'active')",
-    [id,ownerUsername,email,passwordValue]);
-   await connection.execute('INSERT IGNORE INTO settings(name,value) VALUES(?,?)',
-    ['account.signupReferralDigest',JSON.stringify(ownerReferralDigest)]);
-   await connection.commit();
-  }catch(error){
-   await connection.rollback();
-   if(error.code==='ER_DUP_ENTRY')return res.status(409).json({error:'The owner username or this email already exists.'});
-   throw error;
-  }finally{connection.release()}
-  await issue(res,{id,username:ownerUsername});
- }));
  app.post('/api/account/verification-code',limit,wrap(async(req,res)=>{
   if(!verificationEnabled())return res.status(503).json({error:'Email delivery is not set up yet. Please try again later.'});
   if(!await validReferral(req.body?.invite))return res.status(403).json({error:'Invalid referral code.'});
@@ -116,7 +85,7 @@ export function installAccounts(app){
    ?await db.execute(select+'email=? AND email_verified_at IS NOT NULL LIMIT 1',[email])
    :await db.execute(select+'username=? LIMIT 1',[identifier]);
   const row=rows[0];
-  if(!await check(password,row?.password_hash)||row?.status!=='active')return res.status(401).json({error:'Invalid credentials'});
+  if(!await check(password,row?.password_hash)||row?.status!=='active'||(row.username===creatorUsername&&req.get('origin')!==primaryOrigin))return res.status(401).json({error:'Invalid credentials'});
   await issue(res,row);
  }));
  app.get('/api/account/state',wrap(async(req,res)=>{const raw=token(req);if(!/^[a-f0-9]{64}$/.test(raw))return res.status(401).json({error:'Sign in required'});const [rows]=await (await connect()).execute("SELECT a.id,a.username,a.email_verified_at FROM development_account_sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token=? AND s.expires>? AND a.status='active'",[hash(raw),Date.now()]);if(!rows.length)return res.status(401).json({error:'Sign in required'});res.json(state(rows[0]))}));

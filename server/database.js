@@ -1,3 +1,4 @@
+import {ensureCreatorAccount} from './creator-account.js';
 import mysql from 'mysql2/promise';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -11,7 +12,7 @@ const port=Number(process.env.DB_PORT||3306);
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid DB_PORT');
 const candidate=mysql.createPool({host:process.env.DB_HOST,port,database:process.env.DB_NAME,user:process.env.DB_USER,password:process.env.DB_PASSWORD,connectionLimit:10,waitForConnections:true,queueLimit:50,connectTimeout:10000,...(process.env.DB_TLS==='true'?{ssl:{rejectUnauthorized:true,...(process.env.DB_TLS_CA?{ca:process.env.DB_TLS_CA}:{})}}:{})});
 const schema=await readFile(new URL('./migrations/001_initial.sql',import.meta.url),'utf8');
-try{for(const statement of schema.split(';').map(x=>x.trim()).filter(Boolean))await candidate.query(statement);pool=candidate;return pool}catch(e){await candidate.end().catch(()=>{});throw e}
+try{for(const statement of schema.split(';').map(x=>x.trim()).filter(Boolean))await candidate.query(statement);await ensureCreatorAccount(candidate);pool=candidate;return pool}catch(e){await candidate.end().catch(()=>{});throw e}
 }
 export async function connect(){if(pool)return pool;if(!initializing)initializing=initialize().finally(()=>{initializing=null});return initializing}
 
