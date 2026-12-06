@@ -1,5 +1,6 @@
 import React,{useState,useEffect,useRef} from 'react';
 import Brand from './Brand.jsx';
+import MarketFooter from './MarketFooter.jsx';
 import NftImage,{artworkTitle,useGeneratedArtwork} from './NftImage.jsx';
 import './HomePage.css';
 
@@ -72,6 +73,6 @@ export default function HomePage({go}){
  <section className="market-section market-explore"><h2>Explore More</h2><div className="market-categories" role="group" aria-label="Filter sample artwork">{categories.map(x=><button key={x} aria-pressed={category===x} className={category===x?'selected':''} onClick={()=>{setCategory(x);setExpanded(false)}}>{x}</button>)}</div><RevealCards className="market-grid">{filtered.slice(0,expanded?6:4).map((p,i)=><Product key={p.name} item={p} id={'explore'+i} go={go}/>)}</RevealCards><button className="market-more" onClick={()=>filtered.length>4&&!expanded?setExpanded(true):go('Assets')}>More NFTs <span>›</span></button></section>
  <section className="market-cta"><span className="market-kicker">Start selling your NFTs</span><h2>Trade <em>and explore<br/>marketplace features</em></h2><p>Preview reservation and trading features. Real trading and rewards are not available.</p><button className="market-primary" onClick={()=>go('My')}>Explore account ›</button></section>
  <div className="market-ribbon" aria-hidden="true">NFT Power by NOVA ✦ NFT Power by NOVA ✦</div>
- <section className="market-footer"><Brand/><p>A demonstration of a digital collectible marketplace. Artwork: {generated?"AI-generated sample collectibles.":"Nouns DAO (CC0)."} Listings and activity are demonstration only.</p><div className="market-social" aria-label="Marketplace resources"><button onClick={()=>go('Tutorials')} aria-label="Help and documentation">?</button><button onClick={()=>go('Referral')} aria-label="Invite friends">↗</button><button onClick={()=>go('Investor Guide')} aria-label="Investor guide">▤</button></div><div className="market-footer-links">{[['Docs','Tutorials'],['Blog','Investor Guide'],['How to buy','Tutorials'],['Invite friends','Referral'],['Tutorials','Tutorials']].map(([label,target])=><button key={label} onClick={()=>go(target)}>{label}</button>)}</div><small>NovaLoveNFT · Marketplace preview{!generated&&<> · <a href="https://nouns.wtf/brand" target="_blank" rel="noreferrer">Artwork source and license</a></>}</small></section>
+ <MarketFooter go={go} generated={generated} localReference={localReference}/>
  </div>
 }
