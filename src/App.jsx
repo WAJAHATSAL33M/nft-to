@@ -1,3 +1,4 @@
+import {privateDesignPreview} from './previewMode.js';
 import React,{useEffect,useState} from 'react';
 import Brand,{BrandSymbol} from './Brand.jsx';
 import ReferenceIcon from './ReferenceIcon.jsx';
@@ -139,7 +140,7 @@ export default function App(){
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Verify','Reserve'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
  return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':'site-frame'}>
  <Header go={go} notify={notify}/>
- {!(['localhost','127.0.0.1','[::1]'].includes(window.location.hostname))&&<aside className="site-preview-notice" role="note">Preview · Sample figures and simulated activity. No real funds or trades.</aside>}
+ {!(privateDesignPreview)&&<aside className="site-preview-notice" role="note">Preview · Sample figures and simulated activity. No real funds or trades.</aside>}
  <main className="page-content with-nav">{!['Home',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}{page!=='Home'&&<Footer/>}</main>
  <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>

@@ -1,3 +1,4 @@
+import {privateDesignPreview} from './previewMode.js';
 import React,{useState,useEffect,useRef} from 'react';
 import Brand from './Brand.jsx';
 import MarketFooter from './MarketFooter.jsx';
@@ -6,7 +7,7 @@ import './HomePage.css';
 
 const fallbackPieces=[0,1,2,3,4,5].map((id,i)=>({id,name:'Noun #'+id,kind:['Collectibles','Cosmic','Art','Cosmic','Art','Collectibles'][i],creator:'Nouns DAO'}));
 // Screenshot fixtures for local layout development only; never market data.
-const localReference=['localhost','127.0.0.1','[::1]'].includes(window.location.hostname);
+const localReference=privateDesignPreview;
 const referenceRank=[
  {name:'Pawloha',volume:'$3524.63M',change:'+0.11%',artIndex:0},
  {name:'FailedFutures',volume:'$1433.87M',change:'+0.28%',artIndex:4},
