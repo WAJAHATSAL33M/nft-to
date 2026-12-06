@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import Brand,{BrandSymbol} from './Brand.jsx';
 import ReferenceIcon from './ReferenceIcon.jsx';
+import HomePage from './HomePage.jsx';
 import EarnPage from './EarnPage.jsx';
 import StakePage from './StakePage.jsx';
 
@@ -106,7 +107,7 @@ export default function App(){
  <button className="account-logout" onClick={()=>notify("No user is signed in to this demo")}><Icon name="Logout"/> Log out</button>
  </div>
  }
- function home(){return <section className="account-v4"><div className="earn-intro"><span className="earn-eyebrow">NOVA LOVE / HOME</span><h1>Discover NovaLoveNFT</h1><p>Explore digital collections and learn about the platform.</p></div><Card className="account-services"><div style={{width:110,height:90,margin:'0 auto 12px'}}><BrandSymbol/></div><h3>Explore the collection</h3><p className="muted">Discover sample digital artwork in this demonstration.</p><Action onClick={()=>go('Assets')}>Browse collections</Action></Card><Card className="account-services"><h3>Explore NovaLoveNFT</h3>{accountRow('Earn','Earn','Explore finance previews','Earn')}{accountRow('Stake','Stake','Explore reservation previews','Stake')}{accountRow('My','My account','Wallet, team and account activity','My')}{accountRow('Tutorials','Investor guide','Learn about digital asset risks','Investor Guide')}</Card></section>}
+ function home(){return <HomePage go={go}/>}
  function stake(){return <StakePage tab={stakeTab} setTab={setStakeTab} go={go} hideBalance={hideBalance} config={config} reserveAmount={reserveAmount} setReserveAmount={setReserveAmount} onReserve={()=>demoApi('reserve',{amount:reserveAmount})} busy={busy} history={history} collection={listCards(PIECES)}/>}
  function earn(){return <EarnPage go={go} hideBalance={hideBalance} history={history}/>}
  function assets(){const items=assetTab==='NFT'?ART:PIECES;return <section className="assets-v3"><div className="earn-intro"><span className="earn-eyebrow">NOVA LOVE / COLLECTIONS</span><h1>Assets</h1><p>Explore sample digital art and collectibles.</p></div><div className="asset-tabs" role="group" aria-label="Asset category">{['NFT','Art','Collectibles'].map(x=><button key={x} className={assetTab===x?'selected':''} aria-pressed={assetTab===x} onClick={()=>setAssetTab(x)}>{x}</button>)}</div><div className="earn-section-title"><h2>{assetTab} collection</h2><span>{items.length} previews</span></div>{listCards(items)}<Card className="asset-learning"><h3><Icon name="Tutorials"/> Investor learning</h3><p>Understand NFTs, price risk, fees, wallet safety and the difference between a demo and a live market.</p><Action onClick={()=>go('Investor Guide')}>Explore investor guide</Action></Card><p className="earn-footnote">All displayed prices are illustrative, not market quotes or investment returns.</p></section>}
@@ -146,7 +147,7 @@ export default function App(){
  return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':'site-frame'}>
  <Header go={go} notify={notify}/>
  <main className="page-content with-nav">{!['Home',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
- {inner()}<Footer/></main>
+ {inner()}{page!=='Home'&&<Footer/>}</main>
  <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>
  {toast&&<div className="toast" role="status">{toast}</div>}
  <span className="demo-label">DEMO</span>
