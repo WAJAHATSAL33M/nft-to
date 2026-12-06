@@ -34,5 +34,5 @@ export default function ReferenceIcon({name}){
  const Artwork=artwork[name];
  if(!Artwork)return null;
  const tone=tones[name]||['#d83e89','#eb64a5'];
- return <svg className="reference-vector" viewBox="-1 -1 34 34" fill="none" stroke={'url(#'+id+')'} color={tone[0]} strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><defs><linearGradient id={id} x1="0%" y1="0%" x2="75%" y2="100%"><stop offset="0" stopColor={tone[0]}/><stop offset="1" stopColor={tone[1]}/></linearGradient></defs><Artwork/></svg>;
+ return <svg className="reference-vector" viewBox="-1 -1 34 34" fill="none" stroke={'url(#'+id+')'} color={tone[0]} strokeWidth="2.05" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><defs><linearGradient id={id} x1="0%" y1="0%" x2="75%" y2="100%"><stop offset="0" stopColor={tone[0]}/><stop offset="1" stopColor={tone[1]}/></linearGradient></defs><g style={{filter:"drop-shadow(0px 0.65px 0.35px "+tone[1]+"55)"}}><Artwork/></g><g stroke="#fff" strokeWidth=".5" opacity=".26" transform="translate(0,-.45)" style={{pointerEvents:"none"}}><Artwork/></g></svg>;
 }
