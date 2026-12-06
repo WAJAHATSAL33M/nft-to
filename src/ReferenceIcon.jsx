@@ -1,29 +1,38 @@
-import React from 'react';
-const layers='M12 2 2 7l10 5 10-5-10-5ZM2 11l10 5 10-5M2 15l10 5 10-5';
-const people='M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-2a7 7 0 0 1 14 0v2M16 3a4 4 0 0 1 0 8M18 13a6 6 0 0 1 4 6v2';
-const coins='M3 10c0-2 4-3.5 8-3.5s8 1.5 8 3.5-4 3.5-8 3.5S3 12 3 10Zm0 0v4c0 2 4 3.5 8 3.5s8-1.5 8-3.5v-4M3 14v4c0 2 4 3.5 8 3.5s8-1.5 8-3.5v-4M12 6.5V5c0-2 2.5-3 5.5-3S23 3 23 5v8c0 1.4-1.5 2.5-4 3M12 5c0 2 2.5 3 5.5 3S23 7 23 5M19 12c2.5-.4 4-1.4 4-3';
-const wallet='M3 7V5a2 2 0 0 1 2-2h13v4M3 7h16a2 2 0 0 1 2 2v11H5a2 2 0 0 1-2-2V7Zm18 4h-6a3 3 0 0 0 0 6h6M16 14h.1';
-const gavel='M7 3l9 9-4 4-9-9 4-4ZM14 2l8 8-3 3-8-8M10 14 3 21a1.4 1.4 0 0 1-2-2l7-7';
-const icons={
-'Comprehensive':layers,'Quick Access':layers,
-'Reserve income':'M12 2 3 5v7c0 5 5 8 9 10 4-2 9-5 9-10V5l-9-3ZM12 7l1.3 2.7 3 .4-2.2 2.1.6 3-2.7-1.4-2.7 1.4.6-3-2.2-2.1 3-.4L12 7Z',
-'Team':people,'My Team':people,'Community enthusiasts':people,
-'Activity':'M13 2 4 14h7l-1 8 10-13h-7l2-7Z',
-'Bid':gavel,'My Bid':gavel,'Mint':gavel,
-'Stake income':coins,'Earn':coins,
-'Community contributions':'M7 3h10v7a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 4 4M17 5h4v3a4 4 0 0 1-4 4M12 15v6M8 21h8',
-'Community orders':'M8 4H5a2 2 0 0 0-2 2v15h18V6a2 2 0 0 0-2-2h-3M9 2h6l1 5H8l1-5ZM7 11h10M7 15h10M7 18h7',
-'Referral':'M18 8a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM18 23a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM8 11l7-5M8 15l7 4',
-'Orders':'M1 3h3l4 14h12l3-11H5M9 21h.1M19 21h.1',
-'Details':'M5 2h10l5 5v15H5V2Zm10 0v6h5M8 12h9M8 16h9M8 19h6',
-'Deposit':wallet,'Assets':wallet,
-'Withdraw':'M3 3h18v18H3zM12 17V7m-5 5 5-5 5 5',
-'Reserve':'M21 3v6h-6M3 21v-6h6M21 9A9 9 0 0 0 5 5l-2 4M3 15a9 9 0 0 0 16 4l2-4',
-'Stake':'m12 2 10 5.5v9L12 22 2 16.5v-9L12 2ZM2 7.5l10 5.5 10-5.5M12 13v9',
-'Common Functions':'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z',
-'Tutorials':'m1 8 11-5 11 5-11 5L1 8Zm5 3v7c4 3 8 3 12 0v-7M23 8v8',
-'Settings':'M10 2h4l.6 3 2 .9 2.7-1.5 2.8 2.8-1.5 2.7.9 2 3 .6v4l-3 .6-.9 2 1.5 2.7-2.8 2.8-2.7-1.5-2 .9-.6 3h-4l-.6-3-2-.9-2.7 1.5L2 23l1.5-2.7-.9-2-3-.6v-4l3-.6.9-2L2 8.4l2.8-2.8 2.7 1.5 2-.9L10 2Z',
-'Collection':'M6 2h12a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4ZM5 17l5-6 4 4 3-3 3 5M16 7h.1'
+import React, { useId } from 'react';
+
+// Original, transparent vector artwork drawn against the My dashboard reference.
+// Every glyph shares a 32-unit coordinate system; section icons and shortcuts
+// use the same optical stroke weight at their respective display sizes.
+const Layer = () => <><path d="M16 4 3 11l13 7 13-7L16 4Z"/><path d="m3 16 13 7 13-7M3 21l13 7 13-7"/></>;
+const Group = () => <><circle cx="16" cy="10" r="5"/><path d="M8 28v-3a8 8 0 0 1 16 0v3M8 6a5 5 0 0 0 0 10M24 6a5 5 0 0 1 0 10M2 26v-3a7 7 0 0 1 5-6M30 26v-3a7 7 0 0 0-5-6"/></>;
+const Duo = () => <><circle cx="11" cy="10" r="6"/><path d="M2 29v-3a9 9 0 0 1 18 0v3M21 4a6 6 0 1 1 0 12M23 19a8 8 0 0 1 7 8v2"/></>;
+const Gavel = () => <g transform="rotate(-43 16 16)"><rect x="7" y="3" width="18" height="4" rx="1.3"/><path d="M10 7v7m12-7v7"/><rect x="7" y="14" width="18" height="4" rx="1.3"/><rect x="14" y="18" width="4" height="12" rx="1.8"/></g>;
+const Coins = () => <><path d="M15 10V7c0-2.7 3.6-4.7 8-4.7s7 2 7 4.7v14c0 2.8-3.8 4.8-9 4.8M15 7c0 2.7 3.6 4.7 8 4.7s7-2 7-4.7M22 16c4.5 0 8-2 8-4.5M22 21c4.5 0 8-2 8-4.5"/><ellipse cx="12" cy="15.5" rx="10" ry="4.7"/><path d="M2 15.5v10c0 2.7 4.5 4.7 10 4.7s10-2 10-4.7v-10M2 20.5c0 2.7 4.5 4.7 10 4.7s10-2 10-4.7"/></>;
+const Wallet = () => <><path d="M3 10V7a3.5 3.5 0 0 1 3.3-3.5L25 2v6"/><rect x="3" y="8" width="26" height="21" rx="4"/><path d="M29 15h-9a4.2 4.2 0 0 0 0 8.4h9"/><circle cx="20" cy="19.2" r="1" fill="currentColor" stroke="none"/></>;
+const Star = () => <path d="m16 3 4.1 8.4 9.3 1.3-6.7 6.5 1.6 9.2-8.3-4.4-8.3 4.4 1.6-9.2-6.7-6.5 9.3-1.3L16 3Z"/>;
+const Shield = () => <><path d="M16 3c4.4 3.5 8.4 4.6 12 5v9c0 6.1-5.5 10.6-12 13C9.5 27.6 4 23.1 4 17V8c3.6-.4 7.6-1.5 12-5Z"/><path d="m16 10 2 4 4.5.6-3.3 3.2.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.2 4.5-.6 2-4Z" fill="currentColor" stroke="none"/></>;
+const Bolt = () => <path d="M13 3h11l-6 10h8L10 30l4-13H6l7-14Z"/>;
+const Trophy = () => <><path d="M7 4h18v9a9 9 0 0 1-18 0V4ZM7 7H2v4a7 7 0 0 0 7 7M25 7h5v4a7 7 0 0 1-7 7M16 22v7M10 29h12"/><path fill="#ffd268" stroke="#e5a43f" strokeWidth="1" d="m16 8 2 4 4.5.6-3.3 3.2.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.2 4.5-.6 2-4Z"/></>;
+const Clipboard = () => <><path d="M10 5H5a3 3 0 0 0-3 3v20a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V8a3 3 0 0 0-3-3h-5"/><path d="M10 5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4H10V5ZM8 14h16M8 19h16M8 24h11"/></>;
+const Share = () => <><circle cx="24.5" cy="6" r="5"/><circle cx="7" cy="16" r="5"/><circle cx="24.5" cy="26" r="5"/><path d="m11.4 13.5 8.7-5m-8.7 10 8.7 5"/></>;
+const Cart = () => <><path d="M2 3h4l5 20h15l4-15H7"/><circle cx="12" cy="28" r="2" fill="currentColor" stroke="none"/><circle cx="25" cy="28" r="2" fill="currentColor" stroke="none"/></>;
+const Document = () => <><path d="M6 2h13l7 7v20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM19 2v8h7M9 15h13M9 20h13M9 25h9"/></>;
+const Withdraw = () => <><rect x="3" y="3" width="26" height="26" rx="2.8"/><path d="M16 25V8m-7 7 7-7 7 7"/></>;
+const Refresh = () => <><path d="M28 4v9h-9M4 28v-9h9M27.5 12A12 12 0 0 0 5 10M4.5 20A12 12 0 0 0 27 22"/></>;
+const Cube = () => <><path d="M16 2 3 9.5v13L16 30l13-7.5v-13L16 2Z"/><path d="m3 9.5 13 7.5 13-7.5M16 17v13"/></>;
+const Cap = () => <><path d="m1 10 15-6 15 6-15 6-15-6ZM6 12v12q10 7 20 0V12M31 10v12"/></>;
+const Gear = () => {const points=[];for(let i=0;i<48;i++){const a=(i/48)*Math.PI*2-Math.PI/2;const r=[13.6,15,15,13.6,11.8,11.8][i%6];points.push([16+Math.cos(a)*r,16+Math.sin(a)*r].map(n=>n.toFixed(2)).join(','));}return <><polygon points={points.join(' ')}/><circle cx="16" cy="16" r="5.2"/></>};
+const Gallery = () => <><rect x="2.5" y="2.5" width="27" height="27" rx="6"/><circle cx="23" cy="9" r="2.1"/><path d="m5 24 7-10 6 7 4-5 5 8H5Z"/></>;
+const artwork={
+'Comprehensive':Layer,'Reserve income':Shield,'Team':Group,'Activity':Bolt,'Bid':Gavel,'Stake income':Coins,'My Team':Group,'Community enthusiasts':Duo,'Community contributions':Trophy,'Community orders':Clipboard,'Referral':Share,'Orders':Cart,'My Bid':Gavel,'Details':Document,'Deposit':Wallet,'Withdraw':Withdraw,'Quick Access':Layer,'Assets':Wallet,'Earn':Coins,'Reserve':Refresh,'Stake':Cube,'Common Functions':Star,'Tutorials':Cap,'Settings':Gear,'Mint':Gavel,'Collection':Gallery
 };
-const pink=new Set(['Comprehensive','Reserve income','Team','Activity','Bid','Stake income','My Team','Referral','Orders','My Bid','Quick Access','Common Functions']);
-export default function ReferenceIcon({name}){const d=icons[name];if(!d)return null;const color=pink.has(name)?'#d94492':'#a34bc7';return <svg className="reference-vector" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{name==='Settings'?<g><path d="m10 2 4 0 1 3 2 1 3-1 2 3-2 2v3l2 2-2 3-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-3 2-2v-3L2 8l2-3 3 1 2-1 1-3Z"/><circle cx="12" cy="12" r="3.5"/></g>:<path d={d}/>}{name==='Community contributions'&&<path stroke="#e7a53c" fill="#f9df9c" strokeWidth=".8" d="m12 6 1 2 2 .3-1.5 1.5.3 2.2-1.8-1-1.8 1 .3-2.2L9 8.3l2-.3 1-2Z"/>}</svg>}
+const tones={
+'Community enthusiasts':['#8551bf','#e85aa8'],'Community contributions':['#e44998','#ed9e3e'],'Community orders':['#8851c9','#e755aa'],'Referral':['#d5338c','#e779ae'],'My Bid':['#d83b9c','#e97ab6'],'Details':['#9450c8','#e96db1'],'Deposit':['#a343c4','#e64fac'],'Withdraw':['#a54ac8','#e6529e'],'Assets':['#a344c5','#d94eae'],'Earn':['#8255bf','#b66bdc'],'Reserve':['#9e4dca','#e451b1'],'Stake':['#8d4fc4','#c058c9'],'Tutorials':['#9a4dc6','#e66db9'],'Settings':['#9946c1','#cb66d6'],'Mint':['#7857c4','#9a75d4'],'Collection':['#8e53c7','#a768d7']
+};
+export default function ReferenceIcon({name}){
+ const id='nova-glyph-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ const Artwork=artwork[name];
+ if(!Artwork)return null;
+ const tone=tones[name]||['#d83e89','#eb64a5'];
+ return <svg className="reference-vector" viewBox="-1 -1 34 34" fill="none" stroke={'url(#'+id+')'} color={tone[0]} strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><defs><linearGradient id={id} x1="0%" y1="0%" x2="75%" y2="100%"><stop offset="0" stopColor={tone[0]}/><stop offset="1" stopColor={tone[1]}/></linearGradient></defs><Artwork/></svg>;
+}
