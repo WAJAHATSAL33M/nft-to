@@ -31,6 +31,15 @@ function sandbox(req,res,next){
 }
 app.post('/api/test/logout',sandbox,(req,res)=>{sessions.delete(req.testToken);res.json({ok:true})});
 app.get('/api/demo/state',sandbox,(req,res)=>res.json(req.demo));
+app.post('/api/demo/reset',sandbox,(req,res)=>{
+ const date=new Date().toISOString();
+ Object.assign(req.demo,{points:0,lastCheckIn:null,walletBalance:150,novaBalance:0,records:[{text:'Trial fund — 150 test USDT',date,type:'Deposit',amount:150},{text:'Sample NFT order — Becoming_034232',date,type:'Buy'}],reservations:[],profile:{name:'Nova Test'}});
+ res.json(req.demo);
+});
+app.post('/api/demo/topup',sandbox,(req,res)=>{
+ if(req.demo.walletBalance+100>1000||req.demo.records.length>=200)return res.status(400).json({error:'Test wallet limit reached; reset the test account to continue.'});
+ req.demo.walletBalance+=100;req.demo.records.unshift({text:'Test top-up — 100 simulated USDT',date:new Date().toISOString(),type:'Deposit',amount:100});res.json(req.demo);
+});
 app.post('/api/demo/check-in',sandbox,(req,res)=>{
  const day=new Date().toISOString().slice(0,10);
  if(req.demo.lastCheckIn===day)return res.status(409).json({error:'Already checked in today (UTC)'});
