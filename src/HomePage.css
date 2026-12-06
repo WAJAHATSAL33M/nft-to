@@ -34,7 +34,6 @@
 .market-home .market-reference-features article{min-height:126px;padding:18px 15px;grid-template-columns:38px minmax(0,1fr);gap:13px;transition:transform .2s ease,box-shadow .2s ease}
 .market-home .market-reference-features article svg{width:34px;height:34px}
 .market-home .market-reference-features article p{font-size:14px;line-height:1.55}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){.market-home .market-reference-features article:hover{transform:translateY(-5px);box-shadow:0 10px 20px #b44c9130}}
 .market-home .market-auction{background:radial-gradient(ellipse at center,#ecd3fa,#f9dfef 70%,transparent)}
 .market-home .market-auction-scroll{grid-auto-columns:58%;gap:15px}
 .market-home .market-rank button{min-height:73px}
@@ -60,9 +59,26 @@
 .nova-visual-home .market-hero-art img {display:block;width:100%;height:auto}
 .nova-visual-home .market-intro {padding-top:52px;padding-bottom:55px}
 .nova-visual-home .market-reference-features article {
- border:1px solid #c881a7;background:#fff0f8 url('/home-art/card-pink.webp') center/100% 100%;
+ border:1px solid #382631;background:#151016;
 }
-.nova-visual-home .market-reference-features article .home-generated-icon {width:39px;height:39px}
+.nova-visual-home .market-reference-features article .home-generated-icon {
+ width:39px;height:39px;
+ filter:brightness(0) saturate(100%) invert(89%) sepia(25%) saturate(461%) hue-rotate(268deg);
+}
+.market-feature-hover {position:relative}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .market-feature-hover:hover {z-index:1}
+ .market-feature-hover:hover > article {
+  animation:market-feature-hop 400ms ease-out both;
+  box-shadow:0 10px 18px #4e244c38;
+ }
+}
+@keyframes market-feature-hop {
+ 0% {transform:translateY(0)}
+ 46% {transform:translateY(-9px)}
+ 74% {transform:translateY(-4px)}
+ 100% {transform:translateY(-5px)}
+}
 .nova-visual-home .market-auction,.nova-visual-home .market-footer-reference {
  background:#120c11 url('/home-art/black.webp') center/cover;color:#fff0f8;
 }
@@ -72,8 +88,8 @@
  background:#fff0f8 url('/home-art/card-pink.webp') center/100% 100%;
 }
 .nova-visual-home .market-art {display:block;width:100%;height:100%;object-fit:cover}
-.nova-visual-home .market-product-info .home-generated-icon,
-.nova-visual-home .market-rank .home-generated-icon {width:20px;height:20px}
+.site-frame .nova-visual-home .market-product-info .market-usdt,
+.site-frame .nova-visual-home .rank-title .market-usdt {width:19px;height:19px;vertical-align:-4px;margin-inline-end:3px}
 .nova-visual-home .market-directory {background:#fbe1ee}
 .nova-visual-home .market-feature-section {background:#f4c5dd}
 .nova-visual-home .market-explore {background:#fce4ef}

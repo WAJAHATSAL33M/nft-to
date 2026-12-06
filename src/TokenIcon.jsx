@@ -1,3 +1,14 @@
 import React from 'react';
 import {BrandSymbol} from './Brand.jsx';
-export function TokenIcon({currency='USDT',className=''}){const nova=currency==='NOVA';return <span className={'token-icon '+(nova?'token-nova':'token-usdt')+' '+className} role="img" aria-label={currency}>{nova?<BrandSymbol/>:<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#90DBF2"/><path fill="#17324D" d="M7.3 7h17.4v4.2h-6.4v2.9c5 .3 8.7 1.2 8.7 2.4s-3.7 2.1-8.7 2.4V26h-4.6v-7.1C8.7 18.6 5 17.7 5 16.5s3.7-2.1 8.7-2.4v-2.9H7.3z"/><path fill="#90DBF2" d="M13.7 15c-4.2.2-7.2.8-7.2 1.5 0 .8 4.3 1.5 9.5 1.5s9.5-.7 9.5-1.5c0-.7-3-1.3-7.2-1.5v1.5a27 27 0 0 1-4.6 0z"/></svg>}</span>}
+
+export function TokenIcon({currency='USDT',className=''}) {
+ const nova=currency==='NOVA';
+ return <span className={'token-icon '+(nova?'token-nova':'token-usdt')+' '+className} role="img" aria-label={currency}>
+  {nova?<BrandSymbol/>:<svg viewBox="0 0 32 32" aria-hidden="true">
+   <circle cx="16" cy="16" r="16" fill="#b0f2f3"/>
+   <path d="M8 8h16v4h-6v13h-4V12H8z" fill="#17383d"/>
+   <ellipse cx="16" cy="16" rx="10" ry="2.55" fill="#b0f2f3" stroke="#17383d" strokeWidth="1.65"/>
+   <path d="M14 13h4v2.55h-4z" fill="#17383d"/>
+  </svg>}
+ </span>;
+}
