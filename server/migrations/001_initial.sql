@@ -41,3 +41,11 @@ CREATE TABLE IF NOT EXISTS account_contact (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO schema_migrations(version) VALUES (3);
+
+CREATE TABLE IF NOT EXISTS account_public_uids (
+ account_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+ public_uid CHAR(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+ FOREIGN KEY(account_id) REFERENCES accounts(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO schema_migrations(version) VALUES (4);

@@ -145,3 +145,15 @@ html{scrollbar-color:#c98bb8 #f9e5f3;scrollbar-width:thin;scroll-padding-top:66p
 .nova-header-menu button,.site-frame .nova-language-list button{display:flex;align-items:center;gap:13px;width:100%;padding:12px;min-height:52px;text-align:start;border:0;border-bottom:1px solid #edd0e5;border-radius:0;color:inherit;background:transparent}
 .nova-header-menu button[aria-current],.site-frame .nova-language-list button[aria-pressed=true]{background:#f7daed;color:#922966}
 .site-frame .nova-language-list{max-height:65dvh;margin-top:7px}
+
+.site-frame .screenshot-home .my-profile-hero {
+ min-height:144px;padding:14px 12px;gap:10px;border:1px solid #e9b5d2;border-radius:17px;
+ background:#fbe4ef url('/home-art/my-profile-hero.webp') center/cover;
+}
+.my-profile-hero .reference-identity{min-width:0}
+.site-frame .my-profile-hero .reference-uid{display:flex;align-items:center;gap:3px}
+.site-frame .my-profile-hero .uid-copy{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;padding:5px;margin:0}
+.my-profile-hero .reference-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.site-frame .my-profile-hero .reference-pills button{display:inline-flex;align-items:center;gap:4px;min-height:35px;padding:4px 7px}
+.my-profile-hero .reference-pills button svg{width:15px;height:15px;flex:none}
+.my-profile-hero .reference-pills button span{white-space:nowrap}

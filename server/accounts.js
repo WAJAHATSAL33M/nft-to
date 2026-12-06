@@ -1,3 +1,4 @@
+import {getPublicUid} from './account-public-uid.js';
 import {creatorUsername,primaryOrigin} from './creator-account.js';
 import {verificationEnabled,normalizeEmail,sendVerificationCode,checkVerificationCode} from './account-verification.js';
 import {randomBytes,randomUUID,scrypt,timingSafeEqual,createHash} from 'node:crypto';
@@ -29,8 +30,8 @@ async function validReferral(invite){
 const limits=new Map();
 function limit(req,res,next){const now=Date.now();for(const [k,v] of limits)if(v.until<=now)limits.delete(k);const key=req.ip||'unknown';const v=limits.get(key)||{n:0,until:now+600000};if(v.n>=20||limits.size>=10000&&!limits.has(key))return res.status(429).json({error:'Too many attempts. Try again later.'});v.n++;limits.set(key,v);next()}
 function guard(req,res,next){res.set('Cache-Control','no-store');if(!accountsEnabled())return res.status(503).json({error:'Account access is currently unavailable.'});if(req.method==='POST'){let origin;try{origin=appOrigin()}catch{return res.status(503).json({error:'Configure APP_URL first.'})}if(req.get('origin')!==origin)return res.status(403).json({error:'Invalid request origin.'})}next()}
-function state(row){return {uid:row.id,profile:{name:row.username},emailVerified:!!row.email_verified_at,walletBalance:0,records:[],points:0,totpEnabled:false}}
-async function issue(res,row){const raw=randomBytes(32).toString('hex');await (await connect()).execute('INSERT INTO development_account_sessions(token,account_id,expires) VALUES(?,?,?)',[hash(raw),row.id,Date.now()+86400000]);res.cookie(name,raw,cookie);res.json({state:state(row)})}
+async function state(row){return {uid:row.id,publicUid:await getPublicUid(await connect(),row.id),profile:{name:row.username},emailVerified:!!row.email_verified_at,walletBalance:0,records:[],points:0,totpEnabled:false}}
+async function issue(res,row){const account=await state(row);const raw=randomBytes(32).toString('hex');await (await connect()).execute('INSERT INTO development_account_sessions(token,account_id,expires) VALUES(?,?,?)',[hash(raw),row.id,Date.now()+86400000]);res.cookie(name,raw,cookie);res.json({state:account})}
 export function installAccounts(app){
  app.use('/api/account',guard);
  app.post('/api/account/verification-code',limit,wrap(async(req,res)=>{
@@ -88,6 +89,6 @@ export function installAccounts(app){
   if(!await check(password,row?.password_hash)||row?.status!=='active'||(row.username===creatorUsername&&req.get('origin')!==primaryOrigin))return res.status(401).json({error:'Invalid credentials'});
   await issue(res,row);
  }));
- app.get('/api/account/state',wrap(async(req,res)=>{const raw=token(req);if(!/^[a-f0-9]{64}$/.test(raw))return res.status(401).json({error:'Sign in required'});const [rows]=await (await connect()).execute("SELECT a.id,a.username,a.email_verified_at FROM development_account_sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token=? AND s.expires>? AND a.status='active'",[hash(raw),Date.now()]);if(!rows.length)return res.status(401).json({error:'Sign in required'});res.json(state(rows[0]))}));
+ app.get('/api/account/state',wrap(async(req,res)=>{const raw=token(req);if(!/^[a-f0-9]{64}$/.test(raw))return res.status(401).json({error:'Sign in required'});const [rows]=await (await connect()).execute("SELECT a.id,a.username,a.email_verified_at FROM development_account_sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token=? AND s.expires>? AND a.status='active'",[hash(raw),Date.now()]);if(!rows.length)return res.status(401).json({error:'Sign in required'});res.json(await state(rows[0]))}));
  app.post('/api/account/logout',wrap(async(req,res)=>{const raw=token(req);if(/^[a-f0-9]{64}$/.test(raw))await (await connect()).execute('DELETE FROM development_account_sessions WHERE token=?',[hash(raw)]);const {maxAge,...opts}=cookie;res.clearCookie(name,opts);res.json({ok:true})}));
 }

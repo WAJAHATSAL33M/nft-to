@@ -1,9 +1,31 @@
-import React,{useState,useId} from 'react';
-import {privateDesignPreview} from './previewMode.js';
-import EmptyState from './EmptyState.jsx';
+import React,{useState} from 'react';
 import './AnnouncementPage.css';
 
-// Reference announcement for private design review. No promotion is active.
-const reference={id:'diwali-reference',title:'NovaLoveNFT Diwali Special Rewards Event | Limited Time Only!',category:'Nova',date:'2026-11-06'};
-function FestivalArt(){const id=useId().replace(/:/g,'');return <svg viewBox="0 0 210 120" role="img" aria-label="Decorative Diwali lanterns and lights"><defs><linearGradient id={id} x2="1" y2="1"><stop stopColor="#4b3377"/><stop offset=".6" stopColor="#b18bd9"/><stop offset="1" stopColor="#f4c0e2"/></linearGradient></defs><rect width="210" height="120" rx="9" fill={'url(#'+id+')'}/><path d="M0 8Q52 41 105 8Q158 41 210 8" stroke="#fbd48a" strokeWidth="2" fill="none"/>{[10,30,50,70,90,120,140,160,180,200].map((x,i)=><circle key={x} cx={x} cy={15+(i%5===2?10:4)} r="2.5" fill="#ffe2a4"/>)}{[22,188].map(x=><g key={x} transform={'translate('+x+' 72)'}><path d="M-11 10Q0 23 11 10Z" fill="#efb24c"/><path d="M0 9Q-8 1 0-13Q8 1 0 9" fill="#fff1bd"/></g>)}<text x="105" y="54" fill="#fff4d3" textAnchor="middle" fontSize="11" letterSpacing="3">HAPPY</text><text x="105" y="77" fill="#fff5de" textAnchor="middle" fontWeight="700" fontSize="23" letterSpacing="2">DIWALI</text><text x="105" y="94" fill="#fff0f9" textAnchor="middle" fontSize="8">NOVALOVENFT</text>{[35,58,154,176].map((x,i)=><path key={x} d={'M'+x+' '+(36+i%2*9)+'v8m-4-4h8'} stroke="#fff4d7" strokeWidth="1.4" strokeLinecap="round"/>)}</svg>}
-export default function AnnouncementPage(){const [selected,setSelected]=useState(false);return <section className="nova-announcement"><div className="announcement-heading">{selected&&<button onClick={()=>setSelected(false)} aria-label="Back to announcements">‹</button>}<h1>Announcement</h1></div>{!privateDesignPreview?<EmptyState/>:selected?<article className="announcement-detail"><FestivalArt/><h2>{reference.title}</h2><span className="announcement-tag">{reference.category}</span><time dateTime={reference.date}>{reference.date}</time><p>Festival announcement reference for staging design review. No reward event is currently active.</p></article>:<button className="announcement-row" onClick={()=>setSelected(true)}><div className="announcement-copy"><h2>{reference.title}</h2><span className="announcement-tag">{reference.category}</span><time dateTime={reference.date}>{reference.date}</time></div><div className="announcement-art"><FestivalArt/></div></button>}</section>}
+const introduction={
+ title:'Welcome to NovaLoveNFT',
+ category:'Nova',
+ date:'2026-12-07',
+ image:'/home-art/announcement-welcome.webp',
+ description:'Explore NovaLoveNFT’s character collections, find your account tools under My, and check this page for updates from Nova Love.'
+};
+
+export default function AnnouncementPage(){
+ const [selected,setSelected]=useState(false);
+ const {title,category,date,image,description}=introduction;
+ return <section className="nova-announcement">
+  <div className="announcement-heading">
+   {selected&&<button type="button" onClick={()=>setSelected(false)} aria-label="Back to announcements">‹</button>}
+   <h1>Announcement</h1>
+  </div>
+  {selected?<article className="announcement-detail">
+   <img src={image} alt="" width="640" height="360"/>
+   <h2>{title}</h2><span className="announcement-tag">{category}</span><time dateTime={date}>{date}</time>
+   <p>{description}</p>
+  </article>:<button type="button" className="announcement-row" onClick={()=>setSelected(true)}>
+   <span className="announcement-copy">
+    <strong>{title}</strong><span className="announcement-tag">{category}</span><time dateTime={date}>{date}</time>
+   </span>
+   <img className="announcement-art" src={image} alt="" width="640" height="360"/>
+  </button>}
+ </section>;
+}

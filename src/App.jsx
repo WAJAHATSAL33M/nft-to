@@ -1,3 +1,4 @@
+import EmailVerificationPopup from './EmailVerificationPopup.jsx';
 import {HomeIcon,HomeTabIcon} from './HomeArtwork.jsx';
 import MemberMission from './MemberMission.jsx';
 import StakingMarket from './StakingMarket.jsx';
@@ -98,17 +99,16 @@ function AppContent(){const {t}=useLocale();
  const [totpEnabled,setTotpEnabled]=useState(false);
  const session='';
  const [accountUid,setAccountUid]=useState('');
+ const [publicUid,setPublicUid]=useState('');
  const [signedIn,setSignedIn]=useState(false);
  const [walletBalance,setWalletBalance]=useState(0);
  const [nextPage,setNextPage]=useState('My');
- function applyState(x){setAccountUid(x.uid||'');setTotpEnabled(!!x.totpEnabled);setWalletBalance(Number(x.walletBalance)||0);setHistory(x.records||[]);setPoints(x.points||0);setCheckIn(x.lastCheckIn===new Date().toISOString().slice(0,10));setDisplayName(x.profile?.name||'Nova Guest')}
+ function applyState(x){setAccountUid(x.uid||'');setPublicUid(x.publicUid||'');setTotpEnabled(!!x.totpEnabled);setWalletBalance(Number(x.walletBalance)||0);setHistory(x.records||[]);setPoints(x.points||0);setCheckIn(x.lastCheckIn===new Date().toISOString().slice(0,10));setDisplayName(x.profile?.name||'Nova Guest')}
  async function requestService(){notify('This service is currently unavailable.')}
  useEffect(()=>{if(session)return;let active=true;fetch('/api/account/state').then(r=>{if(!r.ok)throw Error();return r.json()}).then(x=>{if(active){applyState(x);setSignedIn(true)}}).catch(()=>{});return()=>{active=false}},[session]);
  const [toast,setToast]=useState('');
  const [reserveTab,setReserveTab]=useState('Reserve');
  const [serviceUnavailable,setServiceUnavailable]=useState(false);
- const serviceDialog=React.useRef(null);
- useEffect(()=>{const dialog=serviceDialog.current;if(serviceUnavailable&&!dialog.open)dialog.showModal();else if(!serviceUnavailable&&dialog.open)dialog.close()},[serviceUnavailable]);
  const [earnTab,setEarnTab]=useState('Growth Finance');
  const [earnSub,setEarnSub]=useState('Earn');
  const [financeDetail,setFinanceDetail]=useState(null);
@@ -131,7 +131,7 @@ function AppContent(){const {t}=useLocale();
  function notify(msg){setToast(msg)}
  function go(name){if(name==='Check-in Task')setCheckInSource(page==='Points'?'Points':'My');if(!signedIn&&!['Home','Login','Sign up','Forgot Password'].includes(name)){setNextPage(name);setPage('Login')}else setPage(name);window.scrollTo({top:0,behavior:'instant'})}
  async function accountLogin(path,body){const r=await fetch('/api/account/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const x=await r.json();if(!r.ok)throw Error(x.error||'Account unavailable');applyState(x.state);setSignedIn(true);setPage(nextPage);if(window.location.hash==='#login')window.history.replaceState(null,'',window.location.pathname+window.location.search);window.scrollTo(0,0)}
- async function logout(){setAccountUid('');setSignedIn(false);setHistory([]);setPoints(0);setWalletBalance(0);setDisplayName('Nova Guest');setNextPage('My');setPage('Login');try{await fetch('/api/account/logout',{method:'POST'})}catch{notify('Local session ended. Server logout could not be confirmed.')}}
+ async function logout(){setAccountUid('');setPublicUid('');setSignedIn(false);setHistory([]);setPoints(0);setWalletBalance(0);setDisplayName('Nova Guest');setNextPage('My');setPage('Login');try{await fetch('/api/account/logout',{method:'POST'})}catch{notify('Local session ended. Server logout could not be confirmed.')}}
 
  function update(name,value){setForm(v=>({...v,[name]:value}))}
  function record(text){setHistory(v=>[{text,date:new Date().toLocaleDateString()},...v]);notify('Saved locally as a demo. No transaction occurred.')}
@@ -144,15 +144,39 @@ function AppContent(){const {t}=useLocale();
  const money=hideBalance?'••••':'0';
  const shortcuts=(items)=><div className="pink-shortcuts">{items.map(([label,target,icon])=><button key={label} onClick={()=>target?go(target):setServiceUnavailable(true)}><span className="shortcut-icon"><ReferenceIcon name={icon||label}/></span><span className="shortcut-label">{label}</span></button>)}</div>;
  const stats=(items)=><div className="pink-stats">{items.map(([value,label])=><div key={label}><b>{value}</b><span>{label}</span></div>)}</div>;
- const cube=(small=false)=><div className={'reference-cube '+(small?'mini-cube':'')} aria-hidden="true"><img className="nova-dashboard-art" src={small?'/nova-profile-orbit.webp':'/nova-wallet-cluster.webp'} alt="" width={small?96:144} height={small?61:115} draggable="false"/></div>;
+ async function copyUid(){
+  try{await navigator.clipboard.writeText(publicUid);notify('UID copied')}
+  catch{notify('Could not copy. Select and copy the displayed UID.')}
+ }
+
  return <div className="pink-home screenshot-home">
- <section className="reference-profile"><ProfileAvatar/><div className="reference-identity"><div className="reference-name"><strong>{displayName}</strong><span className="reference-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#ad55cb" stroke="#e29eea" d="m12 1 4 3 5 1 1 5-1 5-4 2-5 5-4-4-5-2-1-5 1-5 5-2Z"/><path fill="#fff" d="m12 6 1.7 3.4 3.8.6-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8L6.5 10l3.8-.6Z"/></svg></span><button className="reference-eye" aria-label={hideBalance?'Show balances':'Hide balances'} aria-pressed={hideBalance} onClick={()=>setHideBalance(v=>!v)}><Icon name={hideBalance?'EyeOff':'Eye'}/></button></div><div className="reference-uid"><span>UID: {(accountUid||'DEMO-'+session.slice(0,8).toUpperCase())}</span><button className="uid-copy" aria-label="Copy demo UID" title="Copy UID" onClick={async()=>{try{await navigator.clipboard.writeText((accountUid||'DEMO-'+session.slice(0,8).toUpperCase()));notify('UID copied')}catch{notify('Could not copy. Select and copy the displayed UID.')}}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg></button></div><div className="reference-pills"><button onClick={()=>go('Level')}><Icon name="Crown"/> Level 0 <span>›</span></button><button onClick={()=>go('Points')}><Icon name="Gem"/> {points} Points <span>›</span></button></div></div>{cube(true)}</section>
- <section className="pink-card reference-wallet"><div className="reference-wallet-values"><span>Wallet Balance</span><h2><Tether/>{hideBalance?'••••':walletBalance.toFixed(2)}</h2><span>NOVA Wallet Balance</span><h2><TokenIcon currency="NOVA" className="reference-nova"/>{hideBalance?'••••':'0.00'}</h2></div>{cube()}</section>
+ <section className="reference-profile my-profile-hero">
+  <ProfileAvatar/>
+  <div className="reference-identity">
+   <div className="reference-name">
+    <strong>{displayName}</strong>
+    <button className="reference-eye" aria-label={hideBalance?'Show balances':'Hide balances'} aria-pressed={hideBalance}
+     onClick={()=>setHideBalance(value=>!value)}><Icon name={hideBalance?'EyeOff':'Eye'}/></button>
+   </div>
+   <div className="reference-uid"><span>UID: {publicUid||'—'}</span>{publicUid&&<button className="uid-copy" aria-label="Copy UID" title="Copy UID" onClick={copyUid}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+     <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+    </svg>
+   </button>}</div>
+   <div className="reference-pills">
+    <button onClick={()=>go('Level')}><Icon name="Crown"/><span>Level 0</span><span aria-hidden="true">›</span></button>
+    <button onClick={()=>go('Points')}><Icon name="Gem"/><span>{points} Points</span><span aria-hidden="true">›</span></button>
+   </div>
+  </div>
+ </section>
+ <section className="pink-card reference-wallet"><div className="reference-wallet-values">
+  <span>Wallet Balance</span><h2><Tether/>{hideBalance?'••••':walletBalance.toFixed(2)}</h2>
+ </div></section>
  <section className="pink-card reference-income"><div className="income-line income-head"><span></span><span>Daily income</span><span>Total income</span></div>{['Comprehensive','Reserve','Team','Activity','Stake','NOVA Finance','Growth Finance'].map(n=><div className="income-line" key={n}><span><em><ReferenceIcon name={n==='Stake'?'Stake income':n==='Reserve'?'Reserve income':n}/></em>{n}</span><b><Tether/>{money}</b><b>{n==='Stake'?<TokenIcon currency="NOVA" className="reference-nova"/>:<Tether/>}{money}</b></div>)}</section>
  <section className="pink-card reference-group"><h3><em><ReferenceIcon name="My Team"/></em> My Team <button aria-label="View my team" onClick={()=>go('My Team')}>›</button></h3>{stats([[money,'Community rewards'],['0','Valid Members'],['0','A enthusiast'],['0','B+C enthusiasts']])}{shortcuts([['Community enthusiasts','Community Enthusiasts'],['Community contributions','Community Contributions'],['Community orders','Community Orders'],['Referral','Referral']])}</section>
  <section className="pink-card reference-group"><h3><em><ReferenceIcon name="Orders"/></em> My Orders <button onClick={()=>go('Orders')}>Check Orders ›</button></h3>{stats([['0','Orders'],['0','Processing'],['0','Bought'],['0','Sold']])}{shortcuts([['Check-in Task','Check-in Task','Check-in Task'],['Details','Details'],['Deposit','Deposit'],['Withdraw','Withdraw']])}</section>
  <section className="pink-card reference-group"><h3><em><ReferenceIcon name="Quick Access"/></em> Quick Access <button onClick={()=>go('Menu')}>Quick Access ›</button></h3>{shortcuts([['Assets','Assets'],['Earn','Earn'],['Reserve','Reserve'],['Stake','Stake']])}</section>
- <section className="pink-card reference-group"><h3><em><ReferenceIcon name="Common Functions"/></em> Common Functions</h3>{shortcuts([['Tutorials','Tutorials'],['Settings','Settings'],['Mint',null],['Collection',null]])}</section>
+ <section className="pink-card reference-group"><h3><em><ReferenceIcon name="Common Functions"/></em> Common Functions</h3>{shortcuts([['Tutorials',null],['Settings','Settings'],['Mint',null],['Collection',null]])}</section>
  <button className="account-logout" onClick={logout}><Icon name="Logout"/> Log out</button>
  </div>
  }
@@ -207,12 +231,9 @@ function AppContent(){const {t}=useLocale();
  return <div className={['Login','Sign up','Forgot Password'].includes(page)?'site-frame auth-reference-frame':page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':['Stake','Reserve'].includes(page)?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':page==='Details'?'site-frame order-details-frame':page==='Referral'?'site-frame referral-reference-frame':['Community Contributions','Community Enthusiasts'].includes(page)?'site-frame community-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
  <Header go={go} notify={notify} signedIn={signedIn} page={page}/>
  <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts','Login','Sign up','Forgot Password',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
- {inner()}{!['Home','Login','Sign up','Forgot Password'].includes(page)&&<Footer/>}</main>
+ {inner()}{!['Home','Login','Sign up','Forgot Password','Announcement'].includes(page)&&<Footer/>}</main>
  {!["Login","Sign up","Forgot Password"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon">{page==='Home'?<HomeTabIcon name={x}/>:<DashboardNavIcon name={x} active={page===x}/>}</span>{t(x)}</button></React.Fragment>)}</nav>}
- <dialog ref={serviceDialog} className="sr-reserve-modal" aria-labelledby="service-unavailable" onClose={()=>setServiceUnavailable(false)}>
-  <h2 id="service-unavailable">Service currently not available.</h2>
-  <form method="dialog"><button className="gradient-btn" autoFocus>OK</button></form>
- </dialog>
+ <EmailVerificationPopup result={serviceUnavailable?{kind:'unavailable'}:null} onClose={()=>setServiceUnavailable(false)}/>
  {toast&&<div className="toast" role="status">{toast}</div>}
  {promo&&<StakePromoPopup open={promoOpen} data={promo} onClose={()=>setPromoOpen(false)} onParticipate={()=>{setPromoOpen(false);if(['Reserve',"Today's",'Collection'].includes(promo.cta)){setReserveTab(promo.cta);go('Reserve')}else if(NAV.includes(promo.cta))go(promo.cta)}}/>}
  
