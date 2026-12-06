@@ -48,7 +48,7 @@
 /* Generated image surfaces decorate live HTML controls and text. */
 .home-generated-icon {
  display:inline-block;width:28px;height:28px;flex:none;vertical-align:middle;
- background-image:url('/home-art/interface.webp');background-size:400% 400%;
+ background-image:url('/home-art/interface-light.webp');background-size:400% 400%;
  background-position:var(--icon-x) var(--icon-y);background-repeat:no-repeat;
 }
 .top-actions .home-generated-icon {width:34px;height:34px}
@@ -92,8 +92,35 @@
 .nova-visual-home .market-download-options .home-generated-icon {width:20px;height:20px}
 .home-tab-icon {
  display:inline-block;width:25px;height:25px;
- background:url('/home-art/tabs.webp') var(--tab-x) var(--tab-y)/300% 200% no-repeat;
+ background:url('/home-art/tabs-light.webp') var(--tab-x) var(--tab-y)/300% 200% no-repeat;
 }
 .nova-visual-home .market-primary,.nova-visual-home .footer-subscribe button {
  background:#f6bbd9 url('/home-art/card-pink.webp') center/100% 100%;color:#2d1424
 }
+
+.nova-visual-home .market-auction {
+ background:#edbdd7 url('/home-art/pink.webp') center/cover;color:#39182d
+}
+.nova-visual-home .market-auction h2 {color:#33162a}
+.nova-visual-home .market-more,.nova-visual-home .market-download-options button {
+ background:#edbfd9 url('/home-art/card-pink.webp') center/100% 100%;color:#371b30
+}
+.nova-visual-home .market-rank button {grid-template-columns:22px 43px minmax(0,1fr)}
+.nova-visual-home .market-cta {
+ clip-path:polygon(0 11%,100% 0,100% 91%,0 100%);
+ margin-top:14px;padding:78px 22px 68px
+}
+.nova-visual-home .market-cta-kicker {font-weight:750;font-size:17px}
+.nova-visual-home .market-cta h2 {font-size:clamp(30px,8vw,42px);line-height:1.13;margin:16px 0}
+.nova-visual-home .market-cta h2 em {color:#982d71;font-style:normal}
+.nova-visual-home .market-ribbon {transform:rotate(3deg) scale(1.06);margin-top:-21px}
+.nova-visual-home .market-footer-reference {
+ background:#f8d9e9 url('/home-art/pink.webp') center/cover;color:#32192a;
+ padding:70px 20px 38px
+}
+.nova-visual-home .market-footer-reference .footer-intro,.nova-visual-home .market-footer-links button {color:#32192a}
+.nova-visual-home .footer-subscribe {background:#fbe6f0 url('/home-art/card-pink.webp') center/100% 100%}
+.nova-visual-home .footer-subscribe input {color:#32192a}
+.nova-visual-home .footer-subscribe input::placeholder {color:#744862}
+.nova-visual-home .market-footer-links {border-top:1px solid #b8789b;padding-top:13px}
+.nova-visual-home .market-footer-credit {margin-top:28px;text-align:center;color:#6b4159;font-size:12px}
