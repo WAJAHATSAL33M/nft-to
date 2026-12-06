@@ -1,0 +1,10 @@
+.member-mission .page-title h1 { margin: 0; font-size: 1.25rem; }
+.member-mission-card { margin-top: 1rem; }
+.member-mission-card h2, .member-progress-count { text-align: center; }
+.member-mission-card h2 { font-size: 1.1rem; }
+.member-activation { padding: .8rem; border: 1px solid #e9b8da; border-radius: .65rem; }
+.member-progress-count { font-size: 1.7rem; font-weight: 750; margin: 1rem 0; }
+.member-mission-card progress { width: 100%; accent-color: #d51a76; }
+.member-mission-card dl > div { gap: 1rem; padding: .8rem 0; border-bottom: 1px solid #e9b8da; }
+.member-mission-card dd { margin: 0; }
+.site-frame .bottom-nav button { min-width: 0; font-size: clamp(10px, 3.2vw, 13px); }
