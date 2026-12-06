@@ -1,3 +1,4 @@
+import {HomeIcon,HomeTabIcon} from './HomeArtwork.jsx';
 import MemberMission from './MemberMission.jsx';
 import StakingMarket from './StakingMarket.jsx';
 import {LocaleProvider,useLocale,LanguageMenu} from './Locale.jsx';
@@ -57,19 +58,18 @@ function Header({go,notify,signedIn,page}){
  return <header className="topbar" onKeyDown={e=>{if(e.key==='Escape')setPanel('')}}>
   <button className="brand-button" onClick={()=>navigate('Home')} aria-label="Go to home"><Brand/></button>
   <div className="top-actions">
-   {signedIn&&<button onClick={()=>navigate('Announcement')} aria-label="Notifications"><Icon name="Bell"/></button>}
+   {signedIn&&<button onClick={()=>navigate('Announcement')} aria-label="Notifications"><HomeIcon name="Bell"/></button>}
    <button className="nova-language-toggle" onClick={()=>setPanel(panel==='language'?'':'language')} aria-label={t('Language')} aria-expanded={panel==='language'}>
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+    <HomeIcon name="Globe"/>
    </button>
-   {signedIn?<button onClick={()=>setPanel(panel==='menu'?'':'menu')} aria-label="Open menu" aria-expanded={panel==='menu'}><Icon name="Menu"/></button>
-    :<button className="nova-sign-in" onClick={()=>navigate('Login')}>{t('Sign in')}</button>}
+   {signedIn&&<button onClick={()=>setPanel(panel==='menu'?'':'menu')} aria-label="Open menu" aria-expanded={panel==='menu'}><HomeIcon name="Menu"/></button>}
   </div>
   {panel==='language'&&<LanguageMenu onClose={()=>setPanel('')}/>}
   {signedIn&&panel==='menu'&&<nav className="nova-header-menu" aria-label="Account navigation">
-   <button aria-current={page==='Home'?'page':undefined} onClick={()=>navigate('Home')}><Icon name="Home"/>{t('Home')}</button>
-   <button onClick={()=>{setPanel('');notify('Telegram is currently unavailable.')}}>✈ <span>Telegram</span></button>
-   <button onClick={download}><Icon name="Deposit"/>{t('Download')}</button>
-   <button onClick={()=>navigate('Announcement')}><Icon name="Bell"/>{t('Message')}</button>
+   <button aria-current={page==='Home'?'page':undefined} onClick={()=>navigate('Home')}><HomeIcon name="Home"/>{t('Home')}</button>
+   <button onClick={()=>{setPanel('');notify('Telegram is currently unavailable.')}}><HomeIcon name="Telegram"/><span>Telegram</span></button>
+   <button onClick={download}><HomeIcon name="Download"/>{t('Download')}</button>
+   <button onClick={()=>navigate('Announcement')}><HomeIcon name="Email"/>{t('Message')}</button>
   </nav>}
  </header>
 }
@@ -208,7 +208,7 @@ function AppContent(){const {t}=useLocale();
  <Header go={go} notify={notify} signedIn={signedIn} page={page}/>
  <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts','Login','Sign up','Forgot Password',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}{!['Home','Login','Sign up','Forgot Password'].includes(page)&&<Footer/>}</main>
- {!["Login","Sign up","Forgot Password"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{t(x)}</button></React.Fragment>)}</nav>}
+ {!["Login","Sign up","Forgot Password"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon">{page==='Home'?<HomeTabIcon name={x}/>:<DashboardNavIcon name={x} active={page===x}/>}</span>{t(x)}</button></React.Fragment>)}</nav>}
  <dialog ref={serviceDialog} className="sr-reserve-modal" aria-labelledby="service-unavailable" onClose={()=>setServiceUnavailable(false)}>
   <h2 id="service-unavailable">Service currently not available.</h2>
   <form method="dialog"><button className="gradient-btn" autoFocus>OK</button></form>

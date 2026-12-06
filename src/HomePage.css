@@ -44,3 +44,56 @@
 .market-sign-in,.market-download-options button{padding:9px 12px;border:1px solid #e3b7d7;border-radius:8px;background:#fff5fb;color:#59254f}
 .market-sign-in{display:block;margin:12px auto 0}
 .market-download-options{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Generated image surfaces decorate live HTML controls and text. */
+.home-generated-icon {
+ display:inline-block;width:28px;height:28px;flex:none;vertical-align:middle;
+ background-image:url('/home-art/interface.webp');background-size:400% 400%;
+ background-position:var(--icon-x) var(--icon-y);background-repeat:no-repeat;
+}
+.top-actions .home-generated-icon {width:34px;height:34px}
+.nova-visual-home {background:#f7ccdf;color:#25121e}
+.nova-visual-home .market-hero {
+ background:#f7ccdf url('/home-art/pink.webp') center/cover;
+ padding:58px 18px 84px;
+}
+.nova-visual-home .market-hero-art img {display:block;width:100%;height:auto}
+.nova-visual-home .market-intro {padding-top:52px;padding-bottom:55px}
+.nova-visual-home .market-reference-features article {
+ border:1px solid #c881a7;background:#fff0f8 url('/home-art/card-pink.webp') center/100% 100%;
+}
+.nova-visual-home .market-reference-features article .home-generated-icon {width:39px;height:39px}
+.nova-visual-home .market-auction,.nova-visual-home .market-footer-reference {
+ background:#120c11 url('/home-art/black.webp') center/cover;color:#fff0f8;
+}
+.nova-visual-home .market-auction h2,.nova-visual-home .market-footer-reference .footer-intro,
+.nova-visual-home .market-footer-links button {color:#fff0f8}
+.nova-visual-home .auction-tile,.nova-visual-home .detail-tile,.nova-visual-home .market-featured {
+ background:#fff0f8 url('/home-art/card-pink.webp') center/100% 100%;
+}
+.nova-visual-home .market-art {display:block;width:100%;height:100%;object-fit:cover}
+.nova-visual-home .market-product-info .home-generated-icon,
+.nova-visual-home .market-rank .home-generated-icon {width:20px;height:20px}
+.nova-visual-home .market-directory {background:#fbe1ee}
+.nova-visual-home .market-feature-section {background:#f4c5dd}
+.nova-visual-home .market-explore {background:#fce4ef}
+.nova-visual-home .market-more,.nova-visual-home .market-download-options button {
+ background:#1e1019 url('/home-art/card-black.webp') center/100% 100%;color:#fff1f8;border:1px solid #dd8bb8
+}
+.nova-visual-home .market-cta {background:#f9d8e8 url('/home-art/pink.webp') center/cover;padding:68px 22px 60px}
+.nova-visual-home .market-ribbon {background:#180e15;color:#fff0f8}
+.nova-visual-home .market-footer-reference {padding:49px 20px 40px}
+.nova-visual-home .footer-subscribe {background:#25131e url('/home-art/card-black.webp') center/100% 100%}
+.nova-visual-home .footer-subscribe input {color:#fff3fa;background:transparent}
+.nova-visual-home .footer-subscribe input::placeholder {color:#eac6dd}
+.nova-visual-home .market-social button {padding:0;background:transparent;border:0}
+.nova-visual-home .market-social .home-generated-icon {width:100%;height:100%}
+.nova-visual-home .market-download-options button {display:flex;align-items:center;gap:4px;font-size:11px;padding:6px}
+.nova-visual-home .market-download-options .home-generated-icon {width:20px;height:20px}
+.home-tab-icon {
+ display:inline-block;width:25px;height:25px;
+ background:url('/home-art/tabs.webp') var(--tab-x) var(--tab-y)/300% 200% no-repeat;
+}
+.nova-visual-home .market-primary,.nova-visual-home .footer-subscribe button {
+ background:#f6bbd9 url('/home-art/card-pink.webp') center/100% 100%;color:#2d1424
+}
