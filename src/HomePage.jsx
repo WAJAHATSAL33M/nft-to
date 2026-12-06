@@ -9,12 +9,36 @@ function Art({item}){return <NftImage key={item.id} id={item.id} className="mark
 function Product({item,id,go}){return <button className="market-product" onClick={()=>go('Assets')}><Art item={item} id={id}/><div><strong>{item.name}</strong><span><i className="market-usdt">₮</i> — USDT · Demo</span></div></button>}
 function AutoCarousel({label,children,featured=false}){
  const track=useRef(null);
- const [paused,setPaused]=useState(false);
- const [hovered,setHovered]=useState(false);
- const [focused,setFocused]=useState(false);
- const advance=()=>{const el=track.current;if(!el)return;const max=el.scrollWidth-el.clientWidth;const next=Array.from(el.children).find(child=>child.offsetLeft-el.children[0].offsetLeft>el.scrollLeft+5);el.scrollTo({left:el.scrollLeft>=max-5||!next?0:Math.min(max,next.offsetLeft-el.children[0].offsetLeft),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
- useEffect(()=>{if(paused||hovered||focused||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(advance,featured?4200:3000);return ()=>clearInterval(timer);},[paused,hovered,focused,featured]);
- return <div className="market-carousel" role="region" aria-label={label} onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}><div ref={track} className={'market-scroll '+(featured?'market-feature-scroll':'market-auction-scroll')}>{children}</div><div className="market-carousel-controls"><button type="button" onClick={()=>setPaused(p=>!p)} aria-label={paused?'Resume automatic scrolling':'Pause automatic scrolling'}>{paused?'▶':'Ⅱ'}</button><button type="button" onClick={advance} aria-label="Next slide">›</button></div></div>
+ const interaction=useRef({down:false,x:0,left:0,dragged:false,until:0,direction:1});
+ const count=React.Children.count(children);
+ useEffect(()=>{
+  const el=track.current;if(!el||!count)return;
+  let frame,last=0,position=0,ready=false,previousWidth=0;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const tick=(now)=>{
+   const period=el.children[count]?.offsetLeft-el.children[0]?.offsetLeft;
+   const state=interaction.current;
+   if(period>0){
+    if(!ready||previousWidth!==period){position=ready?el.scrollLeft:period;el.scrollLeft=position;ready=true;previousWidth=period;}
+    const dt=last?Math.min(now-last,40):0;
+    if(state.down||now<state.until||reduced.matches||document.hidden){position=el.scrollLeft;}
+    else{
+     if(Math.abs(el.scrollLeft-position)>2)position=el.scrollLeft;
+     position+=dt*(featured?.028:.038)*state.direction;
+     while(position>=period*2)position-=period;
+     while(position<period)position+=period;
+     el.scrollLeft=position;
+    }
+   }
+   last=now;frame=requestAnimationFrame(tick);
+  };
+  frame=requestAnimationFrame(tick);return ()=>cancelAnimationFrame(frame);
+ },[count,featured]);
+ const down=e=>{const s=interaction.current;s.down=true;s.x=e.clientX;s.left=track.current.scrollLeft;s.dragged=false;};
+ const move=e=>{const s=interaction.current;if(!s.down||e.pointerType!=='mouse')return;const delta=e.clientX-s.x;if(Math.abs(delta)>5){s.dragged=true;e.currentTarget.setPointerCapture(e.pointerId);track.current.scrollLeft=s.left-delta;s.direction=delta>0?-1:1;}};
+ const up=e=>{const s=interaction.current;if(!s.down)return;if(Math.abs(e.clientX-s.x)>8)s.direction=e.clientX>s.x?-1:1;s.down=false;s.until=performance.now()+900;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
+ const slides=React.Children.toArray(children);
+ return <div className="market-carousel continuous-carousel" role="region" aria-label={label}><div ref={track} className={'market-scroll '+(featured?'market-feature-scroll':'market-auction-scroll')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={e=>{if(e.pointerType==='mouse'&&!e.currentTarget.hasPointerCapture(e.pointerId))up(e)}} onWheel={()=>{interaction.current.until=performance.now()+900}} onClickCapture={e=>{if(interaction.current.dragged){e.preventDefault();e.stopPropagation();interaction.current.dragged=false;}}}>{[0,1,2].flatMap(copy=>slides.map((child,index)=>React.cloneElement(child,{key:copy+'-'+index,id:label+'-'+copy+'-'+index})))}</div></div>
 }
 export default function HomePage({go}){
  const [category,setCategory]=useState('All');
