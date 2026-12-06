@@ -1,3 +1,4 @@
+import TestMarketAdmin from './TestMarketAdmin.jsx';
 import AuthPages from './AuthPages.jsx';
 import CommunityEnthusiasts from './CommunityEnthusiasts.jsx';
 import CommunityContributions from './CommunityContributions.jsx';
@@ -126,7 +127,7 @@ export default function App(){
  </div>
  }
  function home(){return <HomePage go={go}/>}
- function stake(){return <StakePage walletBalance={walletBalance} tab={stakeTab} setTab={setStakeTab} go={go} hideBalance={hideBalance} config={config} reserveAmount={reserveAmount} setReserveAmount={setReserveAmount} onReserve={()=>demoApi('reserve',{amount:reserveAmount})} busy={busy} history={history} collection={listCards(PIECES)}/>}
+ function stake(){return <StakePage onStake={id=>demoApi('stake-preview',{id})} walletBalance={walletBalance} tab={stakeTab} setTab={setStakeTab} go={go} hideBalance={hideBalance} config={config} reserveAmount={reserveAmount} setReserveAmount={setReserveAmount} onReserve={()=>demoApi('reserve',{amount:reserveAmount})} busy={busy} history={history} collection={listCards(PIECES)}/>}
  function earn(){return <EarnPage walletBalance={walletBalance} go={go} hideBalance={hideBalance} history={history}/>}
  function assets(){return <AssetsPage walletBalance={walletBalance} go={go} hideBalance={hideBalance} history={history} collection={listCards([...ART,...PIECES])}/>}
  function nftGallery(){const items=assetTab==='NFT'?ART:PIECES;return <section className="assets-v3"><div className="earn-intro"><span className="earn-eyebrow">NOVA LOVE / COLLECTIONS</span><h1>Assets</h1><p>Explore sample digital art and collectibles.</p></div><div className="asset-tabs" role="group" aria-label="Asset category">{['NFT','Art','Collectibles'].map(x=><button key={x} className={assetTab===x?'selected':''} aria-pressed={assetTab===x} onClick={()=>setAssetTab(x)}>{x}</button>)}</div><div className="earn-section-title"><h2>{assetTab} collection</h2><span>{items.length} previews</span></div>{listCards(items)}<Card className="asset-learning"><h3><Icon name="Tutorials"/> Investor learning</h3><p>Understand NFTs, price risk, fees, wallet safety and the difference between a demo and a live market.</p><Action onClick={()=>go('Investor Guide')}>Explore investor guide</Action></Card><p className="earn-footnote">All displayed prices are illustrative, not market quotes or investment returns.</p></section>}
@@ -163,10 +164,11 @@ export default function App(){
  case 'Records':return records();
  case 'Check-in Task':return <section className="account-v4"><Card className="reward-task"><div className="reward-art"><Icon name="Activity"/></div><h3>Daily check-in</h3><p>Complete your daily demo activity. Each successful check-in adds one demo point, with no monetary value.</p><div className="reward-progress"><i style={{width:checkIn?'100%':'0%'}}/></div><div className="between"><small>Today's progress</small><b>{checkIn?'1 / 1':'0 / 1'}</b></div><button className="gradient-btn" disabled={checkIn||busy} onClick={()=>demoApi('check-in',{})}>{checkIn?'Completed today':busy?'Saving…':'Check in now'}</button></Card></section>;
  case 'Announcement':return <AnnouncementPage/>;
+ case 'Test Market Admin':return <TestMarketAdmin onSaved={x=>setConfig(c=>({...c,reservation:x.reservation,testNFTs:x.nfts.filter(n=>n.enabled)}))}/>;
  case 'Popup Admin':return <PopupAdmin onSaved={popup=>setConfig(c=>({...c,stakePopup:popup}))}/>;
  case 'Login':case 'Sign up':case 'Forgot Password':return <AuthPages key={page} page={page} go={go} onTestLogin={testLogin} testEnabled={config.testAccountsEnabled}/>;
  case 'Test tools':return <section className="account-v4"><Card className="account-form"><h3>Test account tools</h3><p>Simulated balance: {walletBalance.toFixed(2)} USDT. No real funds.</p><Action onClick={()=>demoApi('topup',{})}>Add 100 test USDT</Action><Action onClick={()=>{if(window.confirm('Reset this test account and clear its activity?'))demoApi('reset',{})}}>Reset test account</Action><Action onClick={()=>go('Records')}>Review test records</Action><Action onClick={()=>go('Stake')}>Test reservation</Action></Card></section>;
- case 'Menu':return <>{['Home',...NAV,'Login','Sign up','Deposit','Withdraw','Records','Settings',...(signedIn?['Test tools']:[]),...(privateDesignPreview?['Popup Admin']:[])].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
+ case 'Menu':return <>{['Home',...NAV,'Login','Sign up','Deposit','Withdraw','Records','Settings',...(signedIn?['Test tools']:[]),...(privateDesignPreview?['Popup Admin','Test Market Admin']:[])].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
  default:return <Empty/>;
  }}
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Verify','Reserve'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
