@@ -14,3 +14,5 @@
 
 /* Image-only local artwork; the existing page design and carousel layout are retained. */
 .market-hero-art{width:100%;max-width:420px;margin:16px auto 12px;display:grid;place-items:center}.market-hero-art img{display:block;width:100%;height:auto;object-fit:contain;background:transparent;pointer-events:none;user-select:none}.generated-market-image{image-rendering:auto!important}
+
+.market-home{font-family:inherit}.market-home h1,.market-home h2{letter-spacing:-.45px;font-weight:750}.market-home .market-product-info strong,.market-home .market-feature-label strong{font-weight:700;letter-spacing:0}.market-home button{font-family:inherit}
