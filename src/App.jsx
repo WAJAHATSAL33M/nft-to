@@ -1,3 +1,4 @@
+import AuthPages from './AuthPages.jsx';
 import CommunityEnthusiasts from './CommunityEnthusiasts.jsx';
 import CommunityContributions from './CommunityContributions.jsx';
 import ReferralPage from './ReferralPage.jsx';
@@ -115,7 +116,7 @@ export default function App(){
  <section className="pink-card reference-group"><h3><em><ReferenceIcon name="Orders"/></em> My Orders <button onClick={()=>go('Orders')}>Check Orders ›</button></h3>{stats([['0','Orders'],['0','Processing'],['0','Bought'],['0','Sold']])}{shortcuts([['My Bid','My Bid'],['Details','Details'],['Deposit','Deposit'],['Withdraw','Withdraw']])}</section>
  <section className="pink-card reference-group"><h3><em><ReferenceIcon name="Quick Access"/></em> Quick Access <button onClick={()=>go('Menu')}>Quick Access ›</button></h3>{shortcuts([['Assets','Assets'],['Earn','Earn'],['Reserve','Reserve'],['Stake','Stake']])}</section>
  <section className="pink-card reference-group"><h3><em><ReferenceIcon name="Common Functions"/></em> Common Functions</h3>{shortcuts([['Tutorials','Tutorials'],['Settings','Settings'],['Mint',null],['Collection','Assets']])}</section>
- <button className="account-logout" onClick={()=>notify("No user is signed in to this demo")}><Icon name="Logout"/> Log out</button>
+ <button className="account-logout" onClick={()=>go("Login")}><Icon name="Logout"/> Log out</button>
  </div>
  }
  function home(){return <HomePage go={go}/>}
@@ -157,16 +158,17 @@ export default function App(){
  case 'Check-in Task':return <section className="account-v4"><Card className="reward-task"><div className="reward-art"><Icon name="Activity"/></div><h3>Daily check-in</h3><p>Complete your daily demo activity. Each successful check-in adds one demo point, with no monetary value.</p><div className="reward-progress"><i style={{width:checkIn?'100%':'0%'}}/></div><div className="between"><small>Today's progress</small><b>{checkIn?'1 / 1':'0 / 1'}</b></div><button className="gradient-btn" disabled={checkIn||busy} onClick={()=>demoApi('check-in',{})}>{checkIn?'Completed today':busy?'Saving…':'Check in now'}</button></Card></section>;
  case 'Announcement':return <AnnouncementPage/>;
  case 'Popup Admin':return <PopupAdmin onSaved={popup=>setConfig(c=>({...c,stakePopup:popup}))}/>;
- case 'Menu':return <>{['Home',...NAV,'Deposit','Withdraw','Records','Settings',...(privateDesignPreview?['Popup Admin']:[])].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
+ case 'Login':case 'Sign up':case 'Forgot Password':return <AuthPages key={page} page={page} go={go}/>;
+ case 'Menu':return <>{['Home',...NAV,'Login','Sign up','Deposit','Withdraw','Records','Settings',...(privateDesignPreview?['Popup Admin']:[])].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
  default:return <Empty/>;
  }}
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Verify','Reserve'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
- return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':page==='Stake'?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':page==='Details'?'site-frame order-details-frame':page==='Referral'?'site-frame referral-reference-frame':['Community Contributions','Community Enthusiasts'].includes(page)?'site-frame community-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
+ return <div className={['Login','Sign up','Forgot Password'].includes(page)?'site-frame auth-reference-frame':page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':page==='Stake'?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':page==='Details'?'site-frame order-details-frame':page==='Referral'?'site-frame referral-reference-frame':['Community Contributions','Community Enthusiasts'].includes(page)?'site-frame community-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
  <Header go={go} notify={notify}/>
  {!(privateDesignPreview)&&<aside className="site-preview-notice" role="note">Preview · Sample figures and simulated activity. No real funds or trades.</aside>}
- <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
- {inner()}{page!=='Home'&&<Footer/>}</main>
- <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>
+ <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts','Login','Sign up','Forgot Password',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
+ {inner()}{!['Home','Login','Sign up','Forgot Password'].includes(page)&&<Footer/>}</main>
+ {!["Login","Sign up","Forgot Password"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>}
  {toast&&<div className="toast" role="status">{toast}</div>}
  {promo&&<StakePromoPopup open={promoOpen} data={promo} onClose={()=>setPromoOpen(false)} onParticipate={()=>{setPromoOpen(false);if(['Reserve',"Today's",'Collection'].includes(promo.cta)){setStakeTab(promo.cta);go('Stake')}else if(NAV.includes(promo.cta))go(promo.cta)}}/>}
  
