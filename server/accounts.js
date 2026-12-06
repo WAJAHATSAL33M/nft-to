@@ -1,4 +1,4 @@
-import {claimMission,readMissions} from './account-missions.js';
+import {claimMission,readMissions,missionHistory} from './account-missions.js';
 import {getPublicUid} from './account-public-uid.js';
 import {creatorUsername,primaryOrigin} from './creator-account.js';
 import {verificationEnabled,normalizeEmail,sendVerificationCode,checkVerificationCode} from './account-verification.js';
@@ -108,6 +108,13 @@ export function installAccounts(app){
   const row=await activeAccount(req);
   if(!row)return res.status(401).json({error:'Sign in required'});
   res.json(await state(row));
+ }));
+ app.get('/api/account/points-history',wrap(async(req,res)=>{
+  const row=await activeAccount(req);
+  if(!row)return res.status(401).json({error:'Sign in required'});
+  const result=await missionHistory(await connect(),row.id,req.query);
+  if(!result)return res.status(400).json({error:'Select a valid date range.'});
+  res.json(result);
  }));
  app.post('/api/account/mission',wrap(async(req,res)=>{
   const row=await activeAccount(req);

@@ -23,3 +23,21 @@ export async function claimMission(db,accountId,mission,today=new Date().toISOSt
  );
  return readMissions(db,accountId);
 }
+
+function validDay(day){
+ if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+ const date=new Date(day+'T00:00:00Z');
+ return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===day;
+}
+
+export async function missionHistory(db,accountId,{from,to,page='1'}){
+ const number=Number(page);
+ if(!validDay(from)||!validDay(to)||from>to||typeof page!=='string'||!/^\d{1,4}$/.test(page)||number<1)return null;
+ const [rows]=await db.execute(
+  `SELECT mission,mission_day AS day,points FROM account_mission_days
+   WHERE account_id=? AND mission_day BETWEEN ? AND ?
+   ORDER BY mission_day DESC,mission ASC LIMIT 11 OFFSET ?`,
+  [accountId,from,to,(number-1)*10]
+ );
+ return {rewards:rows.slice(0,10),hasNext:rows.length>10};
+}

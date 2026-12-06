@@ -1,3 +1,4 @@
+import PointsHistoryPage from './PointsHistoryPage.jsx';
 import MissionPage from './MissionPage.jsx';
 import MissionArtwork from './MissionArtwork.jsx';
 import EmailVerificationPopup from './EmailVerificationPopup.jsx';
@@ -131,6 +132,7 @@ function AppContent(){const {t}=useLocale();
  const [financeDetail,setFinanceDetail]=useState(null);
  const [assetTab,setAssetTab]=useState('NFT');
  const [checkInSource,setCheckInSource]=useState('My');
+ const [pointsSource,setPointsSource]=useState('My');
  const [reserveAmount,setReserveAmount]=useState(50);
  const [network,setNetwork]=useState('USDT-TRON');
  const [form,setForm]=useState({address:'',amount:'',code:'',name:'',email:'',phone:'',password:'',password2:'',country:'Pakistan',gender:'Select Gender',birthday:''});
@@ -145,7 +147,7 @@ function AppContent(){const {t}=useLocale();
  useEffect(()=>{fetch('/api/config').then(r=>r.ok?r.json():null).then(x=>{if(x?.mode==='demo')setConfig(x)}).catch(()=>{})},[]);
  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),3200);return()=>clearTimeout(timer)},[toast]);
  function notify(msg){setToast(msg)}
- function go(name){if(name==='Check-in Task')setCheckInSource(page==='Points'?'Points':'My');if(!signedIn&&!['Home','Login','Sign up','Forgot Password'].includes(name)){setNextPage(name);setPage('Login')}else setPage(name);window.scrollTo({top:0,behavior:'instant'})}
+ function go(name){if(name==='Points'&&page!=='Points')setPointsSource(page==='Mission'?'Mission':'My');if(name==='Check-in Task')setCheckInSource(page==='Mission'?'Mission':'My');if(!signedIn&&!['Home','Login','Sign up','Forgot Password'].includes(name)){setNextPage(name);setPage('Login')}else setPage(name);window.scrollTo({top:0,behavior:'instant'})}
  async function accountLogin(path,body){const r=await fetch('/api/account/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const x=await r.json();if(!r.ok)throw Error(x.error||'Account unavailable');applyState(x.state);setSignedIn(true);setPage(nextPage);if(window.location.hash==='#login')window.history.replaceState(null,'',window.location.pathname+window.location.search);window.scrollTo(0,0)}
  async function logout(){setAccountUid('');setPublicUid('');setSignedIn(false);setHistory([]);setPoints(0);setLastLoginClaim('');setCheckIn(false);setWalletBalance(0);setDisplayName('Nova Guest');setNextPage('My');setPage('Login');try{await fetch('/api/account/logout',{method:'POST'})}catch{notify('Local session ended. Server logout could not be confirmed.')}}
 
@@ -167,7 +169,7 @@ function AppContent(){const {t}=useLocale();
 
  return <div className="pink-home screenshot-home">
  <section className="reference-profile my-profile-hero">
-  <button type="button" className="my-mission-shortcut" aria-label="Open missions" onClick={()=>go('Points')}>
+  <button type="button" className="my-mission-shortcut" aria-label="Open missions" onClick={()=>go('Mission')}>
    <MissionArtwork name="calendar"/>
   </button>
   <ProfileAvatar/>
@@ -190,7 +192,7 @@ function AppContent(){const {t}=useLocale();
  </section>
  <section className="pink-card reference-wallet"><div className="reference-wallet-values">
   <span>Wallet Balance</span><h2><Tether/>{hideBalance?'••••':walletBalance.toFixed(2)}</h2>
- </div></section>
+ </div><div className="reference-wallet-values"><span>Return Reward</span><h2><Tether/>{hideBalance?'••••':'0.00'}</h2></div></section>
  <section className="pink-card reference-income"><div className="income-line income-head"><span></span><span>Daily income</span><span>Total income</span></div>{['Comprehensive','Reserve','Team','Activity','Stake','NOVA Finance','Growth Finance'].map(n=><div className="income-line" key={n}><span><em><ReferenceIcon name={n==='Stake'?'Stake income':n==='Reserve'?'Reserve income':n}/></em>{n}</span><b><Tether/>{money}</b><b>{n==='Stake'?<TokenIcon currency="NOVA" className="reference-nova"/>:<Tether/>}{money}</b></div>)}</section>
  <section className="pink-card reference-group"><h3><em><ReferenceIcon name="My Team"/></em> My Team <button aria-label="View my team" onClick={()=>go('My Team')}>›</button></h3>{stats([[money,'Community rewards'],['0','Valid Members'],['0','A enthusiast'],['0','B+C enthusiasts']])}{shortcuts([['Community enthusiasts','Community Enthusiasts'],['Community contributions','Community Contributions'],['Community orders','Community Orders'],['Referral','Referral']])}</section>
  <section className="pink-card reference-group"><h3><em><ReferenceIcon name="Orders"/></em> My Orders <button onClick={()=>go('Orders')}>Check Orders ›</button></h3>{stats([['0','Orders'],['0','Processing'],['0','Bought'],['0','Sold']])}{shortcuts([['Check-in Task','Check-in Task','Check-in Task'],['Details','Details'],['Deposit','Deposit'],['Withdraw','Withdraw']])}</section>
@@ -216,7 +218,8 @@ function AppContent(){const {t}=useLocale();
  case 'Assets':return assets();
  case 'NFT Gallery':return nftGallery();
  case 'Verify':return <MemberMission go={go}/>;
- case 'Points':return <MissionPage displayName={displayName} hideBalance={hideBalance} toggleBalance={()=>setHideBalance(value=>!value)} points={points} checkedIn={checkIn} loginClaimed={lastLoginClaim===new Date().toISOString().slice(0,10)} busy={busy} claim={claimMission} go={go} unavailable={requestService}/>;
+ case 'Mission':return <MissionPage displayName={displayName} hideBalance={hideBalance} toggleBalance={()=>setHideBalance(value=>!value)} points={points} checkedIn={checkIn} loginClaimed={lastLoginClaim===new Date().toISOString().slice(0,10)} busy={busy} claim={claimMission} go={go} unavailable={requestService}/>;
+ case 'Points':return <PointsHistoryPage displayName={displayName} hideBalance={hideBalance} toggleBalance={()=>setHideBalance(value=>!value)} points={points} progress={Number(checkIn)*50+Number(lastLoginClaim===new Date().toISOString().slice(0,10))*50} go={go} back={()=>go(pointsSource)} unavailable={requestService}/>;
  case 'Level':return <section className="account-v4"><Card><h2>Level 0</h2><p>Level advancement requirements are currently unavailable.</p></Card></section>;
  case 'Community Orders':return <Card><Empty label="No community orders yet"/></Card>;
  case 'My':return my();
@@ -248,7 +251,7 @@ function AppContent(){const {t}=useLocale();
  const back=()=>go(page==='Check-in Task'?checkInSource:financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Level','Points','Community Orders'].includes(page)?'My':'Home');
  return <div className={['Login','Sign up','Forgot Password'].includes(page)?'site-frame auth-reference-frame':page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':['Stake','Reserve'].includes(page)?'site-frame stake-reference-frame':page==='Assets'?'site-frame assets-reference-frame':page==='Details'?'site-frame order-details-frame':page==='Referral'?'site-frame referral-reference-frame':['Community Contributions','Community Enthusiasts'].includes(page)?'site-frame community-reference-frame':['Settings','Profile','Security'].includes(page)?'site-frame settings-reference-frame':['Deposit','Withdraw'].includes(page)?'site-frame wallet-reference-frame':'site-frame'}>
  <Header go={go} unavailable={requestService} signedIn={signedIn} page={page}/>
- <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts','Points','Login','Sign up','Forgot Password',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
+ <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts','Points','Mission','Login','Sign up','Forgot Password',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}{!['Home','Login','Sign up','Forgot Password','Announcement'].includes(page)&&<Footer/>}</main>
  {!["Login","Sign up","Forgot Password"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon">{page==='Home'?<HomeTabIcon name={x}/>:<DashboardNavIcon name={x} active={page===x}/>}</span>{t(x)}</button></React.Fragment>)}</nav>}
  <EmailVerificationPopup result={serviceUnavailable?{kind:'unavailable'}:null} onClose={()=>setServiceUnavailable(false)}/>

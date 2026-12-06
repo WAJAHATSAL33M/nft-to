@@ -37,3 +37,32 @@
 .my-mission-shortcut {position:absolute;inset:5px 5px auto auto;z-index:2;display:grid;place-items:center;
  width:42px;height:42px;background:#fff2f8e8;color:#65234f;border:1px solid #e6b4d4;border-radius:10px}
 .site-frame .my-profile-hero .reference-eye .mission-artwork {width:22px;height:22px}
+
+.site-frame .my-profile-hero .my-mission-shortcut {
+ inset:5px 5px auto auto;border:0;background:transparent;box-shadow:none;width:42px;height:42px;
+}
+.my-mission-shortcut .mission-artwork {width:21px;height:21px}
+.site-frame .my-profile-hero .reference-pills button {flex:0 1 auto;min-height:32px;padding:3px 6px;font-size:11px}
+.site-frame .my-profile-hero .reference-pills button span {font-size:11px}
+.site-frame .my-profile-hero .reference-pills .mission-artwork {width:14px;height:14px}
+.site-frame .screenshot-home .reference-wallet {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center}
+.reference-wallet-values {min-width:0}
+.points-history-filters {display:grid;gap:12px;margin:28px 2px 16px}
+.points-range-toggle,.points-date-fields input,.points-presets button {
+ min-height:40px;border:1px solid #d3a4c2;border-radius:9px;background:#fff5fb;color:#421c39;font:inherit;
+}
+.points-range-toggle {text-align:start;padding:0 10px}
+.points-date-fields,.points-presets {display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.points-date-fields label {display:grid;gap:4px;font-size:12px}
+.points-date-fields input {width:100%;min-width:0;padding:4px}
+.points-presets {grid-template-columns:repeat(4,minmax(0,1fr))}
+.points-presets button {font-size:clamp(10px,3.1vw,13px);padding:0 3px}
+.points-presets button[aria-pressed=true] {background:#ecc0e4;border-color:#d797c4;font-weight:750}
+.points-results {font-size:13px;margin-top:14px}
+.points-reward-list {list-style:none;margin:0;padding:0}
+.points-reward-list li {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 4px;border-bottom:1px solid #deb5d0}
+.points-reward-list time {display:block;margin-top:3px;color:#6d4c65}
+.points-pagination {display:flex;justify-content:center;gap:8px;margin-top:18px}
+.points-pagination>* {display:grid;place-items:center;min-width:36px;height:36px;border:1px solid #d7a3c4;border-radius:999px;color:#582545;background:#fff5fb}
+.points-pagination span {background:#efc6e7;font-weight:750}
+.points-pagination button:disabled {opacity:.5}

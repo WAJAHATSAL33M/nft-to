@@ -18,17 +18,8 @@ function Row({icon,title,details,action,onAction,disabled=false}){
  </li>;
 }
 
-export default function MissionPage({displayName,hideBalance,toggleBalance,points,checkedIn,loginClaimed,busy,claim,go,unavailable}){
- const [index,setIndex]=useState(0);
- const tabButtons=useRef([]);
- const progress=Number(checkedIn)*50+Number(loginClaimed)*50;
- function change(next,focus=false){
-  const tab=Math.max(0,Math.min(tabs.length-1,next));
-  setIndex(tab);
-  if(focus)tabButtons.current[tab]?.focus();
- }
- return <section className="missions-page">
-  <button className="mission-back" type="button" aria-label="Back to My" onClick={()=>go('My')}>‹</button>
+export function MissionProfile({displayName,hideBalance,toggleBalance,points,progress,go}){
+ return (
   <section className="mission-hero" aria-label="Mission profile">
    <div className="mission-profile">
     <MissionArtwork name="avatar"/>
@@ -41,7 +32,7 @@ export default function MissionPage({displayName,hideBalance,toggleBalance,point
      </div>
      <div className="mission-profile-links">
       <button type="button" onClick={()=>go('Level')}><MissionArtwork name="level"/> Level <span aria-hidden="true">›</span></button>
-      <button type="button" onClick={()=>change(1)}>{hideBalance?'••••':points} Points <span aria-hidden="true">›</span></button>
+      <button type="button" onClick={()=>go('Points')}>{hideBalance?'••••':points} Points <span aria-hidden="true">›</span></button>
      </div>
     </div>
    </div>
@@ -49,6 +40,22 @@ export default function MissionPage({displayName,hideBalance,toggleBalance,point
     <progress aria-label="Daily mission progress" max="100" value={progress}/>
    </label>
   </section>
+ );
+}
+
+export default function MissionPage({displayName,hideBalance,toggleBalance,points,checkedIn,loginClaimed,busy,claim,go,unavailable}){
+ const [index,setIndex]=useState(0);
+ const tabButtons=useRef([]);
+ const progress=Number(checkedIn)*50+Number(loginClaimed)*50;
+ function change(next,focus=false){
+  const tab=Math.max(0,Math.min(tabs.length-1,next));
+  setIndex(tab);
+  if(focus)tabButtons.current[tab]?.focus();
+ }
+ return <section className="missions-page">
+  <button className="mission-back" type="button" aria-label="Back to My" onClick={()=>go('My')}>‹</button>
+  <MissionProfile displayName={displayName} hideBalance={hideBalance} toggleBalance={toggleBalance}
+   points={points} progress={progress} go={go}/>
   <div className="mission-tab-bar">
    <button type="button" aria-label="Previous tab" disabled={index===0} onClick={()=>change(index-1)}>‹</button>
    <div role="tablist" aria-label="Mission sections" onKeyDown={event=>{
