@@ -11,6 +11,7 @@ const app=express();
 app.disable('x-powered-by');
 app.use(cors({origin:process.env.CORS_ORIGIN?.split(',')||false}));
 app.use(express.json({limit:'16kb'}));
+app.use('/api',(req,res,next)=>{if(req.path==='/health')return next();ensureReady().then(()=>next(),next)});
 const cfg=Object.freeze({name:'NOVA LOVE NFT',mode:'demo',walletNetworks:['USDT-TRON','USDT-BEP-20'],reservation:{min:50,max:150},ads:{enabled:false,provider:null,placements:[],rewardedEnabled:false,frequencyCap:0,consentRequired:true}});
 const catalog=[{id:'rwp-002216',name:'RWP_002216',price:31.38,symbol:'🏛️'},{id:'rwp-013991',name:'RWP_013991',price:144.76,symbol:'🪐'},{id:'rwp-025352',name:'RWP_025352',price:70.52,symbol:'🏺'},{id:'rwp-013496',name:'RWP_013496',price:59.34,symbol:'💎'}];
 // Isolated, non-monetary sandbox sessions. Never use this store as a financial ledger.
@@ -21,7 +22,7 @@ const requestedRoundSeconds=Number(process.env.TEST_ROUND_SECONDS||300);
 const roundSeconds=Number.isInteger(requestedRoundSeconds)&&requestedRoundSeconds>=10&&requestedRoundSeconds<=86400?requestedRoundSeconds:300;
 const marketFile=process.env.TEST_MARKET_CONFIG_FILE||resolve(process.cwd(),'test-market-config.json');
 const defaultMarket={reservation:{enabled:true,min:50,max:150,rateMin:1.8,rateMax:1.95,roundSeconds,opensAt:'',closesAt:''},nfts:[{id:'test-001',name:'Becoming Study',image:'',description:'Illustrative collectible for staging',level:0,amount:50,rate:1.5,fee:1,durationHours:24,enabled:true}]};
-let market=await getSetting('market',defaultMarket);
+let market=defaultMarket;
 const num=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const dateOK=v=>typeof v==='string'&&(v===''||Number.isFinite(Date.parse(v)));
 function validMarket(x){const r=x?.reservation;return !!r&&typeof r.enabled==='boolean'&&Number.isInteger(r.min)&&Number.isInteger(r.max)&&r.min%10===0&&r.max%10===0&&num(r.min,10,1000)&&num(r.max,r.min,1000)&&num(r.rateMin,0,100)&&num(r.rateMax,r.rateMin,100)&&Number.isInteger(r.roundSeconds)&&num(r.roundSeconds,10,86400)&&dateOK(r.opensAt)&&dateOK(r.closesAt)&&(!r.opensAt||!r.closesAt||Date.parse(r.opensAt)<Date.parse(r.closesAt))&&Array.isArray(x.nfts)&&x.nfts.length<=30&&new Set(x.nfts.map(n=>n?.id)).size===x.nfts.length&&x.nfts.every(n=>n&&typeof n.id==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(n.id)&&typeof n.name==='string'&&n.name.trim().length>0&&n.name.length<=80&&typeof n.description==='string'&&n.description.length<=300&&typeof n.image==='string'&&n.image.length<=500&&(n.image===''||/^https:\/\//.test(n.image))&&Number.isInteger(n.level)&&num(n.level,0,6)&&num(n.amount,1,1000)&&num(n.rate,0,100)&&num(n.fee,0,100)&&num(n.durationHours,1,8760)&&typeof n.enabled==='boolean')}
@@ -107,12 +108,15 @@ app.post('/api/demo/profile',sandboxRoute((req,res)=>{
  if(!name||name.length>60)return res.status(400).json({error:'Enter a display name of 1–60 characters'});
  req.demo.profile={name};res.json(req.demo);
 }));
-app.get('/api/health',asyncRoute(async(_req,res)=>{await ping();res.json({ok:true,database:'mysql',mode:process.env.APP_ENV||'production'})}));
+app.get('/api/health',asyncRoute(async(_req,res)=>{res.set('Cache-Control','no-store');try{await ensureReady();await ping();res.json({ok:true,database:'mysql',mode:process.env.APP_ENV||'production'})}catch(e){console.error('Database initialization:',e.code||e.name, e.message?.startsWith('Missing DB_')?e.message:'');res.status(503).json({ok:false,database:'unavailable',mode:process.env.APP_ENV||'production'})}}));
 const popupFile=process.env.POPUP_CONFIG_FILE||resolve(process.cwd(),'popup-config.json');
 const defaultPopup={enabled:true,placement:'Stake',id:'member-reference-v2',title:'Glory Member Program',lines:['Pay 35 USDT','Days 1–30: reward 1 USDT','Consecutive trading: reward 2 USDT from day 21','Invite subordinates: reward 15 USDT'],closeText:'Close',ctaText:'Go Participate',cta:'Reserve',frequency:'session'};
-let popupConfig=await getSetting('popup',defaultPopup);
+let popupConfig=defaultPopup;
 function validatePopup(x){return x&&typeof x.enabled==='boolean'&&['Home','Earn','Stake','Assets','My'].includes(x.placement)&&typeof x.title==='string'&&x.title.trim().length>0&&x.title.length<=100&&Array.isArray(x.lines)&&x.lines.length<=8&&x.lines.every(v=>typeof v==='string'&&v.length<=180)&&typeof x.ctaText==='string'&&x.ctaText.length>0&&x.ctaText.length<=35&&typeof x.closeText==='string'&&x.closeText.length>0&&x.closeText.length<=35&&['Home','Earn','Stake','Assets','My','Reserve',"Today's",'Collection'].includes(x.cta)&&['session','visit'].includes(x.frequency)}
 if(!validatePopup(popupConfig))popupConfig=defaultPopup;
+let ready=false, loading;
+async function ensureReady(){if(ready)return;if(!loading)loading=(async()=>{await ping();const m=await getSetting('market',defaultMarket),p=await getSetting('popup',defaultPopup);market=validMarket(m)?m:defaultMarket;popupConfig=validatePopup(p)?p:defaultPopup;ready=true})().finally(()=>{loading=null});return loading;}
+
 function popupAdmin(req,res,next){const expected=process.env.POPUP_ADMIN_TOKEN;if(!expected||expected.length<24)return res.status(503).json({error:'Configure POPUP_ADMIN_TOKEN on the server (minimum 24 characters).'});const actual=req.get('authorization')||'';const a=Buffer.from(actual),b=Buffer.from('Bearer '+expected);if(a.length!==b.length||!timingSafeEqual(a,b))return res.status(401).json({error:'Invalid admin token'});next()}
 app.get('/api/admin/popup',popupAdmin,(_req,res)=>{res.set('Cache-Control','no-store');res.json(popupConfig)});
 app.put('/api/admin/popup',popupAdmin,asyncRoute(async(req,res)=>{const x=req.body;if(!validatePopup(x))return res.status(400).json({error:'Invalid popup configuration'});const next={enabled:x.enabled,placement:x.placement,title:x.title.trim(),lines:x.lines,closeText:x.closeText,ctaText:x.ctaText,cta:x.cta,frequency:x.frequency,id:randomUUID()};try{await saveSetting('popup',next);popupConfig=next;res.json(next)}catch{return res.status(500).json({error:'Unable to persist popup configuration'})}}));
@@ -124,4 +128,5 @@ app.get('/api/session',(_req,res)=>res.json({authenticated:false,displayName:'No
 app.post('/api/:operation', (req,res)=>{const operations=['deposit','withdraw','stake','reserve','subscribe','claim-reward','verify-ad','authenticate','change-password'];if(!operations.includes(req.params.operation))return res.status(404).json({error:'Unknown API operation'});return res.status(501).json({ok:false,error:'Demo only. A verified production integration is required before this operation is available.',operation:req.params.operation});});
 const base=dirname(fileURLToPath(import.meta.url));const dist=resolve(base,'../dist');if(existsSync(dist)){app.use(express.static(dist));app.get(/^(?!\/api\/).*/,(_req,res)=>res.sendFile(resolve(dist,'index.html')))}
 app.use((err,req,res,next)=>{if(res.headersSent)return next(err);console.error('API error',err.code||err.name);res.status(err.status===400?400:503).json({error:err.status===400?'Invalid request':'Service temporarily unavailable'})});
-const port=Number(process.env.PORT||3001);app.listen(port,()=>console.log('Nova Love API listening on '+port));
+const port=Number(process.env.PORT||3001);app.listen(port,'0.0.0.0',()=>console.log('Nova Love API listening on '+port));
+ensureReady().catch(e=>console.error('Database initialization:',e.code||e.name,e.message?.startsWith('Missing DB_')?e.message:''));
