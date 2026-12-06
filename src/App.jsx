@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import Brand,{BrandSymbol} from './Brand.jsx';
 import ReferenceIcon from './ReferenceIcon.jsx';
-import NftImage from './NftImage.jsx';
+import NftImage,{artworkTitle,useGeneratedArtwork} from './NftImage.jsx';
 import HomePage from './HomePage.jsx';
 import EarnPage from './EarnPage.jsx';
 import StakePage from './StakePage.jsx';
@@ -39,7 +39,7 @@ function Tether(){return <span className="tether-mark" aria-label="USDT"><svg vi
 function Card({children,className=''}){return <section className={'panel '+className}>{children}</section>}
 function Empty({label='No information'}){return <div className="empty"><div className="empty-illustration">▱</div><span>{label}</span></div>}
 function Metric({name,value}){return <div className="metric"><span>{name}</span><b>{value}</b></div>}
-function NftCard({item,onSelect}){return <article className="nft-card asset-product"><div className="nft-image"><NftImage key={item.nounId} id={item.nounId} className="asset-nft-photo"/><small className="asset-preview-tag">Preview</small></div><div className="nft-info"><strong>{item.name}</strong><span className="asset-price-label">Nouns DAO · CC0 · Illustrative price</span><div className="asset-price"><Tether/><b>{Number(item.price).toFixed(2)}</b><small>USDT</small></div><Action onClick={()=>onSelect(item)}>View details</Action></div></article>}
+function NftCard({item,onSelect}){const generated=useGeneratedArtwork();const name=generated?artworkTitle(item.nounId):item.name;return <article className="nft-card asset-product"><div className="nft-image"><NftImage key={item.nounId} id={item.nounId} generated={generated} className="asset-nft-photo"/><small className="asset-preview-tag">Preview</small></div><div className="nft-info"><strong>{name}</strong><span className="asset-price-label">{generated?"AI artwork":"Nouns DAO · CC0"} · Illustrative price</span><div className="asset-price"><Tether/><b>{Number(item.price).toFixed(2)}</b><small>USDT</small></div><Action onClick={()=>onSelect({...item,name})}>View details</Action></div></article>}
 function TextInput({label,type='text',placeholder='',value,onChange}){return <label className="field">{label}<input type={type} placeholder={placeholder||label} value={value} onChange={e=>onChange(e.target.value)}/></label>}
 function Dropdown({label,value,onChange,options}){return <label className="field">{label}<select value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
 function LinkRow({name,onClick,detail='›'}){return <button className="link-row" onClick={onClick}><span>{name}</span><span>{detail}</span></button>}
