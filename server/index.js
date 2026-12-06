@@ -15,6 +15,8 @@ const catalog=[{id:'rwp-002216',name:'RWP_002216',price:31.38,symbol:'🏛️'},
 const sessions=new Map();
 const testEnabled=process.env.ENABLE_TEST_ACCOUNTS==='true';
 const testTTL=8*60*60*1000;
+const requestedRoundSeconds=Number(process.env.TEST_ROUND_SECONDS||300);
+const roundSeconds=Number.isInteger(requestedRoundSeconds)&&requestedRoundSeconds>=10&&requestedRoundSeconds<=86400?requestedRoundSeconds:300;
 app.post('/api/test/login',(req,res)=>{
  if(!testEnabled)return res.status(503).json({error:'Test accounts are not enabled on this server.'});
  if(req.body?.username!=='nova-test'||req.body?.password!=='NovaTest2026!')return res.status(401).json({error:'Incorrect test account credentials.'});
@@ -33,7 +35,7 @@ app.post('/api/test/logout',sandbox,(req,res)=>{sessions.delete(req.testToken);r
 app.get('/api/demo/state',sandbox,(req,res)=>res.json(req.demo));
 app.post('/api/demo/reset',sandbox,(req,res)=>{
  const date=new Date().toISOString();
- Object.assign(req.demo,{points:0,lastCheckIn:null,walletBalance:150,novaBalance:0,records:[{text:'Trial fund — 150 test USDT',date,type:'Deposit',amount:150},{text:'Sample NFT order — Becoming_034232',date,type:'Buy'}],reservations:[],profile:{name:'Nova Test'}});
+ Object.assign(req.demo,{nextRoundAt:null,points:0,lastCheckIn:null,walletBalance:150,novaBalance:0,records:[{text:'Trial fund — 150 test USDT',date,type:'Deposit',amount:150},{text:'Sample NFT order — Becoming_034232',date,type:'Buy'}],reservations:[],profile:{name:'Nova Test'}});
  res.json(req.demo);
 });
 app.post('/api/demo/topup',sandbox,(req,res)=>{
@@ -50,12 +52,14 @@ app.post('/api/demo/check-in',sandbox,(req,res)=>{
 app.post('/api/demo/reserve',sandbox,(req,res)=>{
  const amount=req.body.amount;
  if(!Number.isInteger(amount)||amount<cfg.reservation.min||amount>cfg.reservation.max||amount%10!==0)return res.status(400).json({error:'Choose a valid demo reservation amount'});
+ if(req.demo.nextRoundAt>Date.now())return res.status(409).json({error:'Wait until the next test round.'});
  if(amount>req.demo.walletBalance)return res.status(400).json({error:'Insufficient test balance'});
  if(req.demo.reservations.length>=100)return res.status(429).json({error:'Demo reservation limit reached'});
  const date=new Date().toISOString().slice(0,10);
  req.demo.walletBalance-=amount;
- req.demo.reservations.push({amount,date,status:'simulation'});
- req.demo.records.unshift({text:'Reservation simulation — '+amount,date,type:'Reservation'});
+ req.demo.nextRoundAt=Date.now()+roundSeconds*1000;
+ req.demo.reservations.push({amount,date,status:'simulation',nextRoundAt:req.demo.nextRoundAt});
+ req.demo.records.unshift({text:'Reservation simulation — '+amount,date,type:'Reservation',nextRoundAt:req.demo.nextRoundAt});
  res.json(req.demo);
 });
 app.post('/api/demo/profile',sandbox,(req,res)=>{
