@@ -136,3 +136,5 @@ html{scrollbar-color:#c98bb8 #f9e5f3;scrollbar-width:thin;scroll-padding-top:66p
 .site-frame .market-reference-features article h3{font-size:16px;font-weight:750}
 .site-frame .market-reference-features article svg,.site-frame .market-reference-features article:nth-child(2) svg{color:#f3a5de}
 .site-frame img.generated-market-image,.site-frame .market-hero-art img{image-rendering:auto!important;filter:none!important}
+
+.nova-language-menu{width:min(88vw,310px);padding:12px}.nova-language-menu input{width:100%;box-sizing:border-box;border:1px solid #dcb9d9;border-radius:8px;padding:8px;background:white}.nova-language-list{max-height:48dvh;overflow-y:auto;display:grid;gap:4px}.nova-language-menu .nova-language-list button{text-align:start;width:100%;min-height:38px;white-space:normal;background:#fff4fb;color:#171419;padding:7px 10px}.nova-language-list button[aria-pressed=true]{background:#ead3f3;font-weight:750}.nova-language-menu p{font-size:12px;color:#292029}.bottom-nav button{white-space:normal;overflow-wrap:anywhere}

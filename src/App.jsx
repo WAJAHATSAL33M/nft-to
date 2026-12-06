@@ -1,3 +1,4 @@
+import {LocaleProvider,useLocale,LanguageMenu} from './Locale.jsx';
 import TestMarketAdmin from './TestMarketAdmin.jsx';
 import AuthPages from './AuthPages.jsx';
 import CommunityEnthusiasts from './CommunityEnthusiasts.jsx';
@@ -48,7 +49,7 @@ function DashboardNavIcon({name,active}){const color=active?'#ed348e':'#6d5969';
 function Header({go,notify}){const [languages,setLanguages]=useState(false);return <header className="topbar">
  <button className="brand-button" onClick={()=>go('Home')} aria-label="Go to home"><Brand/></button>
  <div className="top-actions"><button onClick={()=>go('Announcement')} aria-label="Notifications"><Icon name="Bell"/><i/></button><button onClick={()=>setLanguages(v=>!v)} aria-label="Language" aria-expanded={languages}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button><button onClick={()=>go('Menu')} aria-label="Open menu"><Icon name="Menu"/></button></div>
- {languages&&<div className="language-menu"><strong>Language</strong><button onClick={()=>{setLanguages(false);notify('English selected')}}>English ✓</button><p>Other translations are not available yet.</p></div>}</header>}
+ {languages&&<LanguageMenu onClose={()=>setLanguages(false)}/>}</header>}
 function Tabs({items,value,onChange}){return <div className="tabs">{items.map(item=><button key={item} className={value===item?'active':''} onClick={()=>onChange(item)}>{item}</button>)}</div>}
 function Action({children,onClick,outline=false}){return <button className={outline?'outline-btn':'gradient-btn'} onClick={onClick}>{children}</button>}
 function PageTitle({name,back}){return <div className="page-title"><button aria-label="Go back" onClick={back}>‹</button><b>{name}</b></div>}
@@ -62,7 +63,8 @@ function Dropdown({label,value,onChange,options}){return <label className="field
 function LinkRow({name,onClick,detail='›'}){return <button className="link-row" onClick={onClick}><span>{name}</span><span>{detail}</span></button>}
 function Footer(){return <footer>Nova Love NFT · Demonstration interface · Not a live financial service</footer>}
 
-export default function App(){
+export default function App(){return <LocaleProvider><AppContent/></LocaleProvider>}
+function AppContent(){const {t}=useLocale();
  const [page,setPage]=useState('Home');
  const [hideBalance,setHideBalance]=useState(()=>localStorage.getItem('nova-hide-balance')==='true');
  useEffect(()=>{localStorage.setItem('nova-hide-balance',String(hideBalance))},[hideBalance]);
@@ -182,7 +184,7 @@ export default function App(){
  {config.testAccountsEnabled&&!signedIn&&<aside className="site-preview-notice" role="note">Test environment · Simulated funds only.</aside>}
  <main className="page-content with-nav">{!['Home','Announcement','Settings','Profile','Security','Deposit','Withdraw','Details','Referral','Community Contributions','Community Enthusiasts','Login','Sign up','Forgot Password',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}{!['Home','Login','Sign up','Forgot Password'].includes(page)&&<Footer/>}</main>
- {!["Login","Sign up","Forgot Password"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>}
+ {!["Login","Sign up","Forgot Password"].includes(page)&&<nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{t(x)}</button></React.Fragment>)}</nav>}
  {toast&&<div className="toast" role="status">{toast}</div>}
  {promo&&<StakePromoPopup open={promoOpen} data={promo} onClose={()=>setPromoOpen(false)} onParticipate={()=>{setPromoOpen(false);if(['Reserve',"Today's",'Collection'].includes(promo.cta)){setStakeTab(promo.cta);go('Stake')}else if(NAV.includes(promo.cta))go(promo.cta)}}/>}
  
