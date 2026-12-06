@@ -1,3 +1,4 @@
+import AnnouncementPage from './AnnouncementPage.jsx';
 import EmptyState from './EmptyState.jsx';
 import {privateDesignPreview} from './previewMode.js';
 import React,{useEffect,useState} from 'react';
@@ -32,7 +33,7 @@ function Icon({name}){const paths={Logout:'M10 3H4v18h6M9 12h13m-5-5 5 5-5 5',Ey
 function DashboardNavIcon({name,active}){const color=active?'#ed348e':'#6d5969';const paths={Home:'M2.5 10.5 12 2.7l9.5 7.8v9.8a1.6 1.6 0 0 1-1.6 1.6H15v-7H9v7H4.1a1.6 1.6 0 0 1-1.6-1.6Z',Stake:'M12 2.5 22 8v9.5L12 23 2 17.5V8L12 2.5ZM2 8l10 5.5L22 8M12 13.5v9',Assets:'M3 7V5a2 2 0 0 1 2-2h15v18H5a2 2 0 0 1-2-2V7Zm17 4h-6a2.8 2.8 0 0 0 0 5.6h6M15 13.8h.1',Earn:'M12 7V5c0-2 2.5-3.5 5.5-3.5S23 3 23 5v12c0 2-2.5 3.5-6 3.5M12 5c0 2 2.5 3.5 5.5 3.5S23 7 23 5M17 12.5c3.5 0 6-1.5 6-3.5M17 16.5c3.5 0 6-1.5 6-3.5M1 12c0-2 3.6-3.5 8-3.5s8 1.5 8 3.5-3.6 3.5-8 3.5S1 14 1 12Zm0 0v8c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-8M1 16c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5'};return <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{name==='My'?<g fill={active?color:'none'} stroke={active?'none':color}><circle cx="12" cy="6.5" r="4.5"/><path d="M3 22v-2.4a9 9 0 0 1 18 0V22Z" strokeLinejoin="round"/></g>:<path d={paths[name]} fill={active&&name==='Home'?color:'none'} />}</svg>}
 function Header({go,notify}){const [languages,setLanguages]=useState(false);return <header className="topbar">
  <button className="brand-button" onClick={()=>go('Home')} aria-label="Go to home"><Brand/></button>
- <div className="top-actions"><button onClick={()=>notify('No new notifications')} aria-label="Notifications"><Icon name="Bell"/><i/></button><button onClick={()=>setLanguages(v=>!v)} aria-label="Language" aria-expanded={languages}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button><button onClick={()=>go('Menu')} aria-label="Open menu"><Icon name="Menu"/></button></div>
+ <div className="top-actions"><button onClick={()=>go('Announcement')} aria-label="Notifications"><Icon name="Bell"/><i/></button><button onClick={()=>setLanguages(v=>!v)} aria-label="Language" aria-expanded={languages}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button><button onClick={()=>go('Menu')} aria-label="Open menu"><Icon name="Menu"/></button></div>
  {languages&&<div className="language-menu"><strong>Language</strong><button onClick={()=>{setLanguages(false);notify('English selected')}}>English ✓</button><p>Other translations are not available yet.</p></div>}</header>}
 function Tabs({items,value,onChange}){return <div className="tabs">{items.map(item=><button key={item} className={value===item?'active':''} onClick={()=>onChange(item)}>{item}</button>)}</div>}
 function Action({children,onClick,outline=false}){return <button className={outline?'outline-btn':'gradient-btn'} onClick={onClick}>{children}</button>}
@@ -135,14 +136,15 @@ export default function App(){
  case 'Tutorials':return <>{serviceHero('Help & tutorials','Learn how to navigate NovaLoveNFT','Comprehensive')}{[['Explore your wallet','View balances and transfer previews.'],['Reserve a collection','Choose an amount and submit a demo reservation.'],['Account security','Review profile and security settings.'],['Team invitations','Copy your demo invitation code.']].map(([t,d])=><Card key={t}><h3>{t}</h3><p>{d}</p></Card>)}</>;
  case 'Records':return records();
  case 'Check-in Task':return <section className="account-v4"><Card className="reward-task"><div className="reward-art"><Icon name="Activity"/></div><h3>Daily check-in</h3><p>Complete your daily demo activity. Each successful check-in adds one demo point, with no monetary value.</p><div className="reward-progress"><i style={{width:checkIn?'100%':'0%'}}/></div><div className="between"><small>Today's progress</small><b>{checkIn?'1 / 1':'0 / 1'}</b></div><button className="gradient-btn" disabled={checkIn||busy} onClick={()=>demoApi('check-in',{})}>{checkIn?'Completed today':busy?'Saving…':'Check in now'}</button></Card></section>;
+ case 'Announcement':return <AnnouncementPage/>;
  case 'Menu':return <>{['Home',...NAV,'Deposit','Withdraw','Records','Settings'].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
  default:return <Empty/>;
  }}
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Verify','Reserve'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
- return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':'site-frame'}>
+ return <div className={page==='My'?'site-frame my-reference-frame':page==='Home'?'site-frame home-reference-frame':page==='Earn'?'site-frame earn-reference-frame':page==='Announcement'?'site-frame announcement-reference-frame':'site-frame'}>
  <Header go={go} notify={notify}/>
  {!(privateDesignPreview)&&<aside className="site-preview-notice" role="note">Preview · Sample figures and simulated activity. No real funds or trades.</aside>}
- <main className="page-content with-nav">{!['Home',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
+ <main className="page-content with-nav">{!['Home','Announcement',...NAV].includes(page)&&<PageTitle name={nameUpper==='SECURITY'?'Google Verification':page} back={back}/>}
  {inner()}{page!=='Home'&&<Footer/>}</main>
  <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>
  {toast&&<div className="toast" role="status">{toast}</div>}
