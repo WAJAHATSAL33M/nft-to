@@ -23,7 +23,12 @@ const Cube = () => <><path d="M16 2 3 9.5v13L16 30l13-7.5v-13L16 2Z"/><path d="m
 const Cap = () => <><path d="m1 10 15-6 15 6-15 6-15-6ZM6 12v12q10 7 20 0V12M31 10v12"/></>;
 const Gear = () => {const points=[];for(let i=0;i<48;i++){const a=(i/48)*Math.PI*2-Math.PI/2;const r=[13.6,15,15,13.6,11.8,11.8][i%6];points.push([16+Math.cos(a)*r,16+Math.sin(a)*r].map(n=>n.toFixed(2)).join(','));}return <><polygon points={points.join(' ')}/><circle cx="16" cy="16" r="5.2"/></>};
 const Gallery = () => <><rect x="2.5" y="2.5" width="27" height="27" rx="6"/><circle cx="23" cy="9" r="2.1"/><path d="m5 24 7-10 6 7 4-5 5 8H5Z"/></>;
-const artwork={
+const UserSettings = () => <><circle cx="13" cy="9" r="5.5"/><path d="M3 29v-3a10 10 0 0 1 18-6"/><circle cx="24" cy="23" r="5"/><path d="M24 15v3m0 10v3m-8-8h3m10 0h3m-14-6 2 2m8 8 2 2m0-12-2 2m-8 8-2 2"/></>;
+const PasswordLock = () => <><rect x="5" y="13" width="22" height="17" rx="4"/><path d="M10 13V8a6 6 0 0 1 12 0v5"/><circle cx="16" cy="20" r="2"/><path d="M16 22v3"/></>;
+const Authenticator = () => <><circle cx="16" cy="16" r="13" stroke="#9b78bd" strokeWidth="1.7"/><path d="M16 3a13 13 0 0 1 11.2 6.4" stroke="#e866a4" strokeWidth="3"/><path d="M27.2 9.4A13 13 0 0 1 27 23" stroke="#84bfe1" strokeWidth="3"/><path d="M27 23A13 13 0 0 1 6 24" stroke="#a18bd6" strokeWidth="3"/><path d="M6 24A13 13 0 0 1 16 3" stroke="#75cdb8" strokeWidth="3"/><path d="M23 11a8 8 0 1 0 1 7H16v-4h11v3c0 6-4.5 11-11 11" strokeWidth="2.2"/><path d="m12 17 3 3 5-6" stroke="#e86cae" strokeWidth="2"/></>;
+const CopyMark = () => <><rect x="10" y="10" width="19" height="20" rx="3"/><path d="M22 6V3H3v20h3"/></>;
+const EditMark = () => <><path d="M4 20 23 2l7 7L11 28l-8 2 1-10Zm15-14 7 7M4 20l7 8"/></>;
+const artwork={'Google Verification':Authenticator,'User Settings':UserSettings,'Change Password':PasswordLock,'Copy':CopyMark,'Edit':EditMark,
 'Comprehensive':Layer,'Reserve income':Shield,'Team':Group,'Activity':Bolt,'Bid':Gavel,'Stake income':Coins,'My Team':Group,'Community enthusiasts':Duo,'Community contributions':Trophy,'Community orders':Clipboard,'Referral':Share,'Orders':Cart,'My Bid':Gavel,'Details':Document,'Deposit':Wallet,'Withdraw':Withdraw,'Quick Access':Layer,'Assets':Wallet,'Earn':Coins,'Reserve':Refresh,'Stake':Cube,'Common Functions':Star,'Tutorials':Cap,'Settings':Gear,'Mint':Gavel,'Collection':Gallery
 };
 const tones={
