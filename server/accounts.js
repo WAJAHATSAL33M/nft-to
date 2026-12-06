@@ -1,35 +1,72 @@
+import {ownerActivationDigest,ownerReferralDigest,ownerUsername} from './owner-release.js';
 import {verificationEnabled,normalizeEmail,sendVerificationCode,checkVerificationCode} from './account-verification.js';
 import {randomBytes,randomUUID,scrypt,timingSafeEqual,createHash} from 'node:crypto';
 import {promisify} from 'node:util';
-import {connect} from './database.js';
+import {connect,getSetting} from './database.js';
 const derive=promisify(scrypt);
 const hash=v=>createHash('sha256').update(v).digest('hex');
+const primaryOrigin='https://adbfuture.xyz';
+const appOrigin=()=>new URL(process.env.APP_URL||primaryOrigin).origin;
 export function accountsEnabled(){
  if(!['production','staging'].includes(process.env.APP_ENV||'production'))return false;
- try{return new URL(process.env.APP_URL).protocol==='https:'}catch{return false}
+ try{return new URL(appOrigin()).protocol==='https:'}catch{return false}
 }
-export const signupEnabled=()=>accountsEnabled()&&(process.env.NOVA_SIGNUP_CODE||'').length>=32&&verificationEnabled();
+export const signupEnabled=()=>accountsEnabled();
 const cookie={httpOnly:true,secure:true,sameSite:'strict',path:'/',maxAge:86400000};
 const name='__Host-nova-account';
 function token(req){return (req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||''}
 function wrap(fn){return (req,res,next)=>Promise.resolve(fn(req,res)).catch(next)}
 export async function passwordHash(password,salt=randomBytes(16).toString('hex')){return salt+':'+(await derive(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024})).toString('hex')}
 async function check(password,stored){const salt=stored?.split(':')[0]||'00000000000000000000000000000000';const value=await passwordHash(password,salt);return !!stored&&value.length===stored.length&&timingSafeEqual(Buffer.from(value),Buffer.from(stored))}
-function validReferral(invite){
- return typeof invite==='string'&&invite.length<=256&&timingSafeEqual(
-  Buffer.from(hash(invite),'hex'),Buffer.from(hash(process.env.NOVA_SIGNUP_CODE),'hex')
- );
+function matchesDigest(code,expected) {
+ return typeof code==='string'&&code.length<=256&&typeof expected==='string'&&/^[a-f0-9]{64}$/.test(expected)
+  &&timingSafeEqual(Buffer.from(hash(code),'hex'),Buffer.from(expected,'hex'));
+}
+async function validReferral(invite){
+ const previous=process.env.NOVA_SIGNUP_CODE||'';
+ if(previous.length>=32&&matchesDigest(invite,hash(previous)))return true;
+ return matchesDigest(invite,await getSetting('account.signupReferralDigest',null));
 }
 const limits=new Map();
 function limit(req,res,next){const now=Date.now();for(const [k,v] of limits)if(v.until<=now)limits.delete(k);const key=req.ip||'unknown';const v=limits.get(key)||{n:0,until:now+600000};if(v.n>=20||limits.size>=10000&&!limits.has(key))return res.status(429).json({error:'Too many attempts. Try again later.'});v.n++;limits.set(key,v);next()}
-function guard(req,res,next){res.set('Cache-Control','no-store');if(!accountsEnabled())return res.status(503).json({error:'Account access is currently unavailable.'});if(req.method==='POST'){let origin;try{origin=new URL(process.env.APP_URL).origin}catch{return res.status(503).json({error:'Configure APP_URL first.'})}if(req.get('origin')!==origin)return res.status(403).json({error:'Invalid request origin.'})}next()}
+function guard(req,res,next){res.set('Cache-Control','no-store');if(!accountsEnabled())return res.status(503).json({error:'Account access is currently unavailable.'});if(req.method==='POST'){let origin;try{origin=appOrigin()}catch{return res.status(503).json({error:'Configure APP_URL first.'})}if(req.get('origin')!==origin)return res.status(403).json({error:'Invalid request origin.'})}next()}
 function state(row){return {uid:row.id,profile:{name:row.username},emailVerified:!!row.email_verified_at,walletBalance:0,records:[],points:0,totpEnabled:false}}
 async function issue(res,row){const raw=randomBytes(32).toString('hex');await (await connect()).execute('INSERT INTO development_account_sessions(token,account_id,expires) VALUES(?,?,?)',[hash(raw),row.id,Date.now()+86400000]);res.cookie(name,raw,cookie);res.json({state:state(row)})}
 export function installAccounts(app){
  app.use('/api/account',guard);
+ app.post('/api/account/owner-setup',limit,wrap(async(req,res)=>{
+  if(req.get('origin')!==primaryOrigin)return res.status(403).json({error:'Owner activation is available only on the main website.'});
+  const {activationCode,email:rawEmail,password}=req.body||{};
+  if(!matchesDigest(activationCode,ownerActivationDigest))return res.status(403).json({error:'Invalid activation code.'});
+  const email=normalizeEmail(rawEmail);
+  if(!email||typeof password!=='string'||password.length<12||password.length>128)
+   return res.status(400).json({error:'Enter a valid email and a password of at least 12 characters.'});
+  const id=randomUUID();
+  const passwordValue=await passwordHash(password);
+  const connection=await (await connect()).getConnection();
+  try{
+   await connection.beginTransaction();
+   const [claim]=await connection.execute('INSERT IGNORE INTO settings(name,value) VALUES(?,?)',
+    ['account.ownerActivated',JSON.stringify(id)]);
+   if(!claim.affectedRows){
+    await connection.rollback();
+    return res.status(409).json({error:'Owner activation was already completed. Sign in to continue.'});
+   }
+   await connection.execute("INSERT INTO accounts(id,username,email,password_hash,status) VALUES(?,?,?,?,'active')",
+    [id,ownerUsername,email,passwordValue]);
+   await connection.execute('INSERT IGNORE INTO settings(name,value) VALUES(?,?)',
+    ['account.signupReferralDigest',JSON.stringify(ownerReferralDigest)]);
+   await connection.commit();
+  }catch(error){
+   await connection.rollback();
+   if(error.code==='ER_DUP_ENTRY')return res.status(409).json({error:'The owner username or this email already exists.'});
+   throw error;
+  }finally{connection.release()}
+  await issue(res,{id,username:ownerUsername});
+ }));
  app.post('/api/account/verification-code',limit,wrap(async(req,res)=>{
-  if(!signupEnabled())return res.status(503).json({error:'Registration is currently unavailable.'});
-  if(!validReferral(req.body?.invite))return res.status(403).json({error:'Invalid referral code.'});
+  if(!verificationEnabled())return res.status(503).json({error:'Email delivery is not set up yet. Please try again later.'});
+  if(!await validReferral(req.body?.invite))return res.status(403).json({error:'Invalid referral code.'});
   const email=normalizeEmail(req.body?.email);
   if(!email)return res.status(400).json({error:'Enter a valid email address.'});
   const result=await sendVerificationCode(await connect(),email);
@@ -38,10 +75,10 @@ export function installAccounts(app){
   res.json({ok:true});
  }));
  app.post('/api/account/register',limit,wrap(async(req,res)=>{
-  if(!signupEnabled())return res.status(503).json({error:'Registration is currently unavailable.'});
+  if(!verificationEnabled())return res.status(503).json({error:'Email delivery is not set up yet. Please try again later.'});
   const {username,email:rawEmail,password,invite,phone,verificationCode}=req.body||{};
   const email=normalizeEmail(rawEmail);
-  if(!validReferral(invite))
+  if(!await validReferral(invite))
    return res.status(403).json({error:'Invalid referral code.'});
   if(typeof username!=='string'||!/^[a-zA-Z0-9_-]{3,32}$/.test(username)||!email||typeof password!=='string'||password.length<12||password.length>128)
    return res.status(400).json({error:'Use a 3–32 character username, valid email and password of at least 12 characters.'});

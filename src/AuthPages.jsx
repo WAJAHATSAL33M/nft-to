@@ -1,3 +1,4 @@
+import EmailVerificationPopup from './EmailVerificationPopup.jsx';
 import React,{useId,useState} from 'react';
 import {useLocale} from './Locale.jsx';
 import './AuthPages.css';
@@ -32,7 +33,7 @@ export default function AuthPages({page,go,onAccount,accountsEnabled,signupEnabl
  const [busy,setBusy]=useState(false);
  const [sending,setSending]=useState(false);
  const [mobileTouched,setMobileTouched]=useState(false);
- const [emailMessage,setEmailMessage]=useState('');
+ const [emailResult,setEmailResult]=useState(null);
  const {username,password,confirm,region,mobile,email,verificationCode,invite}=values;
  const regions=new Intl.DisplayNames([locale],{type:'region'});
  const dial=dialCodes.find(([key])=>key===region)[1];
@@ -45,22 +46,21 @@ export default function AuthPages({page,go,onAccount,accountsEnabled,signupEnabl
  function change(name,event){
   const value=event.target.value;
   setValues(current=>({...current,[name]:value,...(name==='email'?{verificationCode:''}:{})}));
-  if(name==='email')setEmailMessage('');
+  if(name==='email')setEmailResult(null);
  }
 
  async function getCode(){
   if(!signupEnabled||!emailValid||sending)return;
-  if(!invite.trim()){setEmailMessage(t('Enter your referral code first.'));return}
   setSending(true);
-  setEmailMessage('');
+  setEmailResult(null);
   try {
    const response=await fetch('/api/account/verification-code',{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),invite:invite.trim()})
    });
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||'Could not send the code.');
-   setEmailMessage('Check your email for the six-digit code.');
-  } catch(error){setEmailMessage(error.message)}
+   setEmailResult({kind:'sent'});
+  } catch(error){setEmailResult({kind:'error',message:error.message})}
   finally{setSending(false)}
  }
 
@@ -116,7 +116,7 @@ export default function AuthPages({page,go,onAccount,accountsEnabled,signupEnabl
        value={verificationCode} onChange={event=>change('verificationCode',event)} placeholder={t('Email verification code')}/>
       <button type="button" disabled={!signupEnabled||!emailValid||sending} onClick={getCode}>{t(sending?'Sending…':'get')}</button>
      </div>
-     {emailMessage&&<p className="na-field-error" role="status">{emailMessage}</p>}
+
      <Field label={t('Referral code')}>
       <input required maxLength={256} autoComplete="off" value={invite}
        onChange={event=>change('invite',event)} placeholder={t('Please enter your Referral Code')}/>
@@ -129,5 +129,6 @@ export default function AuthPages({page,go,onAccount,accountsEnabled,signupEnabl
    </form>
    <div className="na-switch">{t(login?"Don’t have an account?":"Have an account?")} <button onClick={()=>go(login?'Sign up':'Login')}>{t(login?'Sign up':'Log in')}</button></div>
   </>}
+  <EmailVerificationPopup result={emailResult} onClose={()=>setEmailResult(null)}/>
  </section>
 }

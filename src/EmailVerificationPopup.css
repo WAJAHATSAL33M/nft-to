@@ -1,0 +1,16 @@
+.email-verification-popup {
+ width:min(450px,calc(100% - 28px));
+ max-width:none;
+ padding:0;
+ border:2px solid #fff4fb;
+ border-radius:12px;
+ background:linear-gradient(#180e17,#513449);
+ color:#fff6fb;
+ box-shadow:0 12px 38px #29132060;
+}
+.email-verification-popup::backdrop {background:#231221a6}
+.email-verification-panel {position:relative;text-align:center;padding:31px 24px 36px}
+.email-verification-panel img {display:block;object-fit:contain;margin:0 auto 15px}
+.email-verification-panel h2 {font-size:clamp(20px,6vw,29px);line-height:1.35;margin:0 auto;max-width:330px}
+.email-verification-panel p {margin:12px 0 0;line-height:1.5}
+.email-verification-close {position:absolute;top:3px;right:4px;width:42px;height:42px;border:0;background:none;color:inherit;font-size:24px}

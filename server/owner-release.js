@@ -1,0 +1,3 @@
+export const ownerActivationDigest='fdb1febd4f9b5014417453f08dfb73eaa28dd8a0755f7780484c8c6f9b48a360';
+export const ownerReferralDigest='9e2c06ac286a46ce6b0c28173413f2789aeb4be5cefc408f69726d40ec95891d';
+export const ownerUsername='nova-owner';
