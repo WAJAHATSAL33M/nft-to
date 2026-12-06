@@ -55,7 +55,7 @@ function AutoCarousel({label,children,featured=false}){
  const slides=React.Children.toArray(children);
  return <div className="market-carousel continuous-carousel" role="region" aria-label={label}><div ref={track} className={'market-scroll '+(featured?'market-feature-scroll':'market-auction-scroll')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={e=>{if(e.pointerType==='mouse'&&!e.currentTarget.hasPointerCapture(e.pointerId))up(e)}} onWheel={()=>{interaction.current.until=performance.now()+900}} onClickCapture={e=>{if(interaction.current.dragged){e.preventDefault();e.stopPropagation();interaction.current.dragged=false;}}}>{[0,1,2].flatMap(copy=>slides.map((child,index)=>React.cloneElement(child,{key:copy+'-'+index,id:label+'-'+copy+'-'+index})))}</div></div>
 }
-export default function HomePage({go,signedIn}){
+export default function HomePage({go,signedIn,unavailable}){
  const {t}=useLocale();
  const [category,setCategory]=useState('Stake');
  const [expanded,setExpanded]=useState(false);
@@ -76,6 +76,6 @@ export default function HomePage({go,signedIn}){
 
  </section>
  <div className="market-ribbon" aria-hidden="true">NFT Power by NOVA ✦ NFT Power by NOVA ✦</div>
- <MarketFooter go={go}/>
+ <MarketFooter go={go} unavailable={unavailable}/>
  </div>
 }

@@ -15,7 +15,7 @@ export default function EmailVerificationPopup({result,onClose}){
   if(!result&&node.open)node.close();
  },[result]);
 
- return <dialog ref={dialog} className="email-verification-popup" aria-labelledby={title}
+ return <dialog ref={dialog} className="email-verification-popup" data-kind={kind} aria-labelledby={title}
   onClose={onClose} onClick={event=>{if(event.target===event.currentTarget)dialog.current.close()}}>
   <section className="email-verification-panel">
    <button className="email-verification-close" type="button" aria-label={t('Close')}

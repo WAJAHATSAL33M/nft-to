@@ -14,3 +14,8 @@
 .email-verification-panel h2 {font-size:clamp(20px,6vw,29px);line-height:1.35;margin:0 auto;max-width:330px}
 .email-verification-panel p {margin:12px 0 0;line-height:1.5}
 .email-verification-close {position:absolute;top:3px;right:4px;width:42px;height:42px;border:0;background:none;color:inherit;font-size:24px}
+.email-verification-popup[data-kind="unavailable"] {
+ background:linear-gradient(155deg,#a92d73,#811f59);
+ color:#fff;
+}
+.email-verification-popup[data-kind="unavailable"] h2 {color:#fff}

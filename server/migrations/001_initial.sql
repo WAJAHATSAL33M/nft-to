@@ -49,3 +49,14 @@ CREATE TABLE IF NOT EXISTS account_public_uids (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO schema_migrations(version) VALUES (4);
+
+CREATE TABLE IF NOT EXISTS account_mission_days (
+ account_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ mission ENUM('login','check-in') NOT NULL,
+ mission_day CHAR(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ points SMALLINT UNSIGNED NOT NULL,
+ PRIMARY KEY (account_id,mission,mission_day),
+ FOREIGN KEY(account_id) REFERENCES accounts(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO schema_migrations(version) VALUES (5);
