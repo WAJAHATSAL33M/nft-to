@@ -1,3 +1,6 @@
+import StakePromoPopup from './StakePromoPopup.jsx';
+import PopupAdmin from './PopupAdmin.jsx';
+import './StakeReference.css';
 import AnnouncementPage from './AnnouncementPage.jsx';
 import EmptyState from './EmptyState.jsx';
 import {privateDesignPreview} from './previewMode.js';
@@ -75,6 +78,9 @@ export default function App(){
  const [recordType,setRecordType]=useState('All');
  const [recordPeriod,setRecordPeriod]=useState('All');
  const [config,setConfig]=useState({ads:{enabled:false},reservation:{min:50,max:150}});
+ const [promoOpen,setPromoOpen]=useState(false);
+ const promo=config.stakePopup;
+ useEffect(()=>{setPromoOpen(false);if(!privateDesignPreview||!promo?.enabled||promo.placement!==page)return;const key='nova-promo-'+promo.id+'-'+page;try{if(promo.frequency==='session'&&sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch{}setPromoOpen(true)},[page,promo?.id,promo?.enabled,promo?.placement,promo?.frequency]);
  useEffect(()=>{fetch('/api/config').then(r=>r.ok?r.json():null).then(x=>{if(x?.mode==='demo')setConfig(x)}).catch(()=>{})},[]);
  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),3200);return()=>clearTimeout(timer)},[toast]);
  function notify(msg){setToast(msg)}
@@ -137,7 +143,8 @@ export default function App(){
  case 'Records':return records();
  case 'Check-in Task':return <section className="account-v4"><Card className="reward-task"><div className="reward-art"><Icon name="Activity"/></div><h3>Daily check-in</h3><p>Complete your daily demo activity. Each successful check-in adds one demo point, with no monetary value.</p><div className="reward-progress"><i style={{width:checkIn?'100%':'0%'}}/></div><div className="between"><small>Today's progress</small><b>{checkIn?'1 / 1':'0 / 1'}</b></div><button className="gradient-btn" disabled={checkIn||busy} onClick={()=>demoApi('check-in',{})}>{checkIn?'Completed today':busy?'Saving…':'Check in now'}</button></Card></section>;
  case 'Announcement':return <AnnouncementPage/>;
- case 'Menu':return <>{['Home',...NAV,'Deposit','Withdraw','Records','Settings'].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
+ case 'Popup Admin':return <PopupAdmin onSaved={popup=>setConfig(c=>({...c,stakePopup:popup}))}/>;
+ case 'Menu':return <>{['Home',...NAV,'Deposit','Withdraw','Records','Settings',...(privateDesignPreview?['Popup Admin']:[])].map(x=><LinkRow key={x} name={x} onClick={()=>go(x)}/>)}</>;
  default:return <Empty/>;
  }}
  const back=()=>go(financialPages.includes(page)?(page==='Deposit'||page==='Withdraw'?'My':page==='Subscribe'?'Earn':'Settings'):['Records','Settings','My Team','Referral','My Bid','Orders','Details','Tutorials','Verify','Reserve'].includes(page)?'My':page==='Check-in Task'?'Verify':'Home');
@@ -148,6 +155,7 @@ export default function App(){
  {inner()}{page!=='Home'&&<Footer/>}</main>
  <nav className="bottom-nav" aria-label="Primary navigation">{NAV.map((x,i)=><React.Fragment key={x}><button className={page===x?'active':''} aria-current={page===x?'page':undefined} onClick={()=>go(x)}><span className="nav-icon"><DashboardNavIcon name={x} active={page===x}/></span>{x}</button></React.Fragment>)}</nav>
  {toast&&<div className="toast" role="status">{toast}</div>}
+ {promo&&<StakePromoPopup open={promoOpen} data={promo} onClose={()=>setPromoOpen(false)} onParticipate={()=>{setPromoOpen(false);if(['Reserve',"Today's",'Collection'].includes(promo.cta)){setStakeTab(promo.cta);go('Stake')}else if(NAV.includes(promo.cta))go(promo.cta)}}/>
  
  </div>
 }

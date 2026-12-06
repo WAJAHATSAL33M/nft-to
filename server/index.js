@@ -1,3 +1,5 @@
+import {timingSafeEqual,randomUUID} from 'node:crypto';
+import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import express from 'express';
 import cors from 'cors';
 import {fileURLToPath} from 'node:url';
@@ -7,7 +9,7 @@ const app=express();
 app.disable('x-powered-by');
 app.use(cors({origin:process.env.CORS_ORIGIN?.split(',')||false}));
 app.use(express.json({limit:'16kb'}));
-const cfg=Object.freeze({name:'NOVA LOVE NFT',mode:'demo',walletNetworks:['USDT-TRON','USDT-BEP-20'],reservation:{min:50,max:150},stakePopup:{enabled:true,placement:'Stake',id:'member-reference',title:'Glory Member Program',lines:['Explore the member program and reservation options.'],ctaText:'Go Participate',cta:'Reserve',frequency:'session'},ads:{enabled:false,provider:null,placements:[],rewardedEnabled:false,frequencyCap:0,consentRequired:true}});
+const cfg=Object.freeze({name:'NOVA LOVE NFT',mode:'demo',walletNetworks:['USDT-TRON','USDT-BEP-20'],reservation:{min:50,max:150},ads:{enabled:false,provider:null,placements:[],rewardedEnabled:false,frequencyCap:0,consentRequired:true}});
 const catalog=[{id:'rwp-002216',name:'RWP_002216',price:31.38,symbol:'🏛️'},{id:'rwp-013991',name:'RWP_013991',price:144.76,symbol:'🪐'},{id:'rwp-025352',name:'RWP_025352',price:70.52,symbol:'🏺'},{id:'rwp-013496',name:'RWP_013496',price:59.34,symbol:'💎'}];
 // Isolated, non-monetary sandbox sessions. Never use this store as a financial ledger.
 const sessions=new Map();
@@ -40,7 +42,15 @@ app.post('/api/demo/profile',sandbox,(req,res)=>{
  req.demo.profile={name};res.json(req.demo);
 });
 app.get('/api/health',(_req,res)=>res.json({ok:true,mode:'demo'}));
-app.get('/api/config',(_req,res)=>res.json(cfg));
+const popupFile=process.env.POPUP_CONFIG_FILE||resolve(process.cwd(),'popup-config.json');
+const defaultPopup={enabled:true,placement:'Stake',id:'member-reference-v2',title:'Glory Member Program',lines:['Pay 35 USDT','Days 1–30: reward 1 USDT','Consecutive trading: reward 2 USDT from day 21','Invite subordinates: reward 15 USDT'],closeText:'Close',ctaText:'Go Participate',cta:'Reserve',frequency:'session'};
+let popupConfig=defaultPopup;
+function validatePopup(x){return x&&typeof x.enabled==='boolean'&&['Home','Earn','Stake','Assets','My'].includes(x.placement)&&typeof x.title==='string'&&x.title.trim().length>0&&x.title.length<=100&&Array.isArray(x.lines)&&x.lines.length<=8&&x.lines.every(v=>typeof v==='string'&&v.length<=180)&&typeof x.ctaText==='string'&&x.ctaText.length>0&&x.ctaText.length<=35&&typeof x.closeText==='string'&&x.closeText.length>0&&x.closeText.length<=35&&['Home','Earn','Stake','Assets','My','Reserve',"Today's",'Collection'].includes(x.cta)&&['session','visit'].includes(x.frequency)}
+try{const saved=JSON.parse(readFileSync(popupFile,'utf8'));if(validatePopup(saved))popupConfig=saved}catch{}
+function popupAdmin(req,res,next){const expected=process.env.POPUP_ADMIN_TOKEN;if(!expected||expected.length<24)return res.status(503).json({error:'Configure POPUP_ADMIN_TOKEN on the server (minimum 24 characters).'});const actual=req.get('authorization')||'';const a=Buffer.from(actual),b=Buffer.from('Bearer '+expected);if(a.length!==b.length||!timingSafeEqual(a,b))return res.status(401).json({error:'Invalid admin token'});next()}
+app.get('/api/admin/popup',popupAdmin,(_req,res)=>{res.set('Cache-Control','no-store');res.json(popupConfig)});
+app.put('/api/admin/popup',popupAdmin,(req,res)=>{const x=req.body;if(!validatePopup(x))return res.status(400).json({error:'Invalid popup configuration'});const next={enabled:x.enabled,placement:x.placement,title:x.title.trim(),lines:x.lines,closeText:x.closeText,ctaText:x.ctaText,cta:x.cta,frequency:x.frequency,id:randomUUID()};try{writeFileSync(popupFile+'.tmp',JSON.stringify(next,null,2),{mode:0o600});renameSync(popupFile+'.tmp',popupFile);popupConfig=next;res.json(next)}catch{return res.status(500).json({error:'Unable to persist popup configuration'})}});
+app.get('/api/config',(_req,res)=>{res.set('Cache-Control','no-store');res.json({...cfg,stakePopup:popupConfig})});
 app.get('/api/catalog',(_req,res)=>res.json({items:catalog,source:'illustrative demo data'}));
 app.get('/api/session',(_req,res)=>res.json({authenticated:false,displayName:'Nova Guest',walletBalance:null,currency:'USDT',realMoneyEnabled:false}));
 app.post('/api/:operation', (req,res)=>{const operations=['deposit','withdraw','stake','reserve','subscribe','claim-reward','verify-ad','authenticate','change-password'];if(!operations.includes(req.params.operation))return res.status(404).json({error:'Unknown API operation'});return res.status(501).json({ok:false,error:'Demo only. A verified production integration is required before this operation is available.',operation:req.params.operation});});
