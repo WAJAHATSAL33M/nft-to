@@ -129,3 +129,10 @@ html{scrollbar-color:#c98bb8 #f9e5f3;scrollbar-width:thin;scroll-padding-top:66p
 .site-frame .market-feature-main>span{color:#fff;font-size:12px}
 .site-frame .rank-change{font-size:13px;font-weight:650}
 .site-frame .generated-market-image{image-rendering:auto!important}
+
+/* Black homepage feature cards with accessible white type. */
+.site-frame .market-reference-features article{background:#101010;border:1px solid #252525;box-shadow:0 3px 8px #0002;color:#fff}
+.site-frame .market-reference-features article h3,.site-frame .market-reference-features article p{color:#fff;font-size:14px;line-height:1.55}
+.site-frame .market-reference-features article h3{font-size:16px;font-weight:750}
+.site-frame .market-reference-features article svg,.site-frame .market-reference-features article:nth-child(2) svg{color:#f3a5de}
+.site-frame img.generated-market-image,.site-frame .market-hero-art img{image-rendering:auto!important;filter:none!important}
