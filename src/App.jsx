@@ -70,11 +70,12 @@ export default function App(){
  const [points,setPoints]=useState(0);
  const [displayName,setDisplayName]=useState('Nova Guest');
  const [busy,setBusy]=useState(false);
+ const [totpEnabled,setTotpEnabled]=useState(false);
  const [session,setSession]=useState(()=>sessionStorage.getItem('nova-test-session')||'');
  const [signedIn,setSignedIn]=useState(false);
  const [walletBalance,setWalletBalance]=useState(0);
  const [nextPage,setNextPage]=useState('My');
- function applyState(x){setWalletBalance(Number(x.walletBalance)||0);setHistory(x.records||[]);setPoints(x.points||0);setCheckIn(x.lastCheckIn===new Date().toISOString().slice(0,10));setDisplayName(x.profile?.name||'Nova Guest')}
+ function applyState(x){setTotpEnabled(!!x.totpEnabled);setWalletBalance(Number(x.walletBalance)||0);setHistory(x.records||[]);setPoints(x.points||0);setCheckIn(x.lastCheckIn===new Date().toISOString().slice(0,10));setDisplayName(x.profile?.name||'Nova Guest')}
  async function demoApi(path,body){if(!signedIn){go('Login');return}if(busy)return;setBusy(true);try{const r=await fetch('/api/demo/'+path,{method:'POST',headers:{'Content-Type':'application/json','x-demo-session':session},body:JSON.stringify(body)});const x=await r.json();if(!r.ok)throw Error(x.error||'Request failed');applyState(x);notify('Saved in demo session. No real transaction occurred.')}catch(e){notify(e.message||'Demo server unavailable')}finally{setBusy(false)}}
  useEffect(()=>{if(!session)return;let active=true;fetch('/api/demo/state',{headers:{'x-demo-session':session}}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(x=>{if(active){applyState(x);setSignedIn(true)}}).catch(()=>{if(active){setSignedIn(false);setSession('');sessionStorage.removeItem('nova-test-session')}});return()=>{active=false}},[session]);
  const [toast,setToast]=useState('');
@@ -147,10 +148,10 @@ export default function App(){
  case 'My':return my();
  case 'Deposit':return <DepositPage go={go}/>;
  case 'Withdraw':return <WithdrawPage go={go}/>;
- case 'Settings':return <SettingsHome onLogout={logout} go={go} displayName={displayName} points={points} notify={notify}/>;
+ case 'Settings':return <SettingsHome totpEnabled={totpEnabled} onLogout={logout} go={go} displayName={displayName} points={points} notify={notify}/>;
  case 'Profile':return <UserSettings go={go} displayName={displayName} onSave={name=>demoApi('profile',{name})}/>;
  case 'Change Password':return <section className="account-v4"><Card className="account-form"><div className="reward-art"><Icon name="Reserve"/></div><h3>Password management</h3><p>A verified authentication service must be connected before you can change a password. Do not enter real credentials in this demo.</p><button className="gradient-btn" disabled>Change password unavailable</button></Card></section>;
- case 'Security':return <GoogleSettings go={go} notify={notify}/>;
+ case 'Security':return <GoogleSettings go={go} notify={notify} session={session} onBound={setTotpEnabled}/>;
  case 'Subscribe':return <><div className="finance-art">💠</div>{field('amount','Amount','number')}<Card><div className="between"><span>Wallet balance</span><b>Demo only</b></div><p className="muted">Reward rates and subscription limits are not configured.</p></Card><Action onClick={demo}>Subscription unavailable</Action></>;
  case 'Community Enthusiasts':return <CommunityEnthusiasts go={go}/>;
  case 'Community Contributions':return <CommunityContributions go={go} hideBalance={hideBalance}/>;

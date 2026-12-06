@@ -1,3 +1,4 @@
+import {configured as totpConfigured,beginEnrollment,confirmEnrollment,verifyEnrollment} from './totp.js';
 import {sessions,getSetting,saveSetting,ping} from './database.js';
 import {earnPlans} from './earnPlans.js';
 import {timingSafeEqual,randomUUID,randomBytes} from 'node:crypto';
@@ -45,13 +46,19 @@ function sandboxRoute(fn){return asyncRoute(async(req,res)=>{
   req.demo=state;req.testToken=token;
   const output={status:200,body:null,remove:false};
   const response={status(n){output.status=n;return response},json(body){output.body=body;return response}};
-  await fn(req,response,output);return output;
+  await fn(req,response,output);if(output.body===req.demo){const {authenticator,...safe}=req.demo;output.body={...safe,totpEnabled:!!authenticator?.enabled}}return output;
  });
  if(!result)return res.status(401).json({error:'Please log in to a test account.'});
  res.status(result.status).json(result.body);
 })}
 app.post('/api/test/logout',sandboxRoute((req,res,out)=>{out.remove=true;res.json({ok:true})}));
 app.get('/api/demo/state',sandboxRoute((req,res)=>res.json(req.demo)));
+app.get('/api/demo/totp/status',sandboxRoute((req,res)=>res.json({configured:totpConfigured(),enabled:!!req.demo.authenticator?.enabled})));
+app.post('/api/demo/totp/setup',sandboxRoute(async(req,res)=>{if(!totpConfigured())return res.status(503).json({error:'Configure TOTP_ENCRYPTION_KEY first.'});if(req.demo.authenticator?.enabled)return res.status(409).json({error:'Authenticator already bound'});if(req.demo.authenticator?.pending&&req.demo.authenticator.expires>Date.now())return res.status(409).json({error:'Setup already started. Wait for the ten-minute setup window to expire, or use Cancel setup.'});res.json(await beginEnrollment(req.demo))}));
+app.post('/api/demo/totp/cancel',sandboxRoute((req,res)=>{if(!req.demo.authenticator?.enabled)delete req.demo.authenticator;res.json({ok:true})}));
+app.post('/api/demo/totp/confirm',sandboxRoute((req,res)=>{if(!totpConfigured())return res.status(503).json({error:'Authenticator unavailable'});res.json({verified:confirmEnrollment(req.demo,req.body?.code)})}));
+app.post('/api/demo/totp/verify',sandboxRoute((req,res)=>{if(!totpConfigured())return res.status(503).json({error:'Authenticator unavailable'});res.json({verified:verifyEnrollment(req.demo,req.body?.code)})}));
+app.post('/api/demo/totp/disable',sandboxRoute((req,res)=>{if(!totpConfigured())return res.status(503).json({error:'Authenticator unavailable'});const verified=verifyEnrollment(req.demo,req.body?.code);if(verified)delete req.demo.authenticator;res.json({verified})}));
 app.post('/api/demo/reset',sandboxRoute((req,res)=>{
  const date=new Date().toISOString();
  Object.assign(req.demo,{positions:[],nextRoundAt:null,points:0,lastCheckIn:null,walletBalance:150,novaBalance:0,records:[{text:'Trial fund — 150 test USDT',date,type:'Deposit',amount:150},{text:'Sample NFT order — Becoming_034232',date,type:'Buy'}],reservations:[],profile:{name:'Nova Test'}});
