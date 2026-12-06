@@ -1,10 +1,11 @@
+import {TokenIcon} from './TokenIcon.jsx';
 import React,{useState} from 'react';
 import {privateDesignPreview} from './previewMode.js';
 import EmptyState from './EmptyState.jsx';
 import './AssetsPage.css';
 
 function WalletIcon({kind}){const paths={Deposit:'M3 5h18v14H3zM3 10h18M6 15h4',Withdraw:'M5 4h14v17H5zM12 7v10m3-8c-6-4-9 3-3 3s3 7-3 3',Settings:'M9 2h6l1 4 4 1 2 5-3 3-1 5-5 1-4-3-5 1-2-5 3-4-1-4 5-1zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8'};return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]}/></svg>}
-function Coin({nova=false}){return <span className={'aw-coin '+(nova?'nova':'')} aria-hidden="true">{nova?'N':'₮'}</span>}
+function Coin({nova=false}){return <TokenIcon currency={nova?'NOVA':'USDT'} className="aw-coin"/>}
 function Balance({currency,total,earn,hidden,nova}){const v=x=>hidden?'••••':privateDesignPreview?x:'—';return <section className="aw-balance"><h2>Assets({currency})</h2><strong className="aw-total">{v(total)}</strong><div className="aw-metrics">{[['Total Earnings',earn],['Withdrawn','0'],['Undrawn','0']].map(([label,n])=><div key={label}><strong><Coin nova={nova}/> {v(n)}</strong><small>{label}</small></div>)}</div></section>}
 export default function AssetsPage({go,hideBalance,history=[]}){
  const [help,setHelp]=useState(false),[expanded,setExpanded]=useState(false);

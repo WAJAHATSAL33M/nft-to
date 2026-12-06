@@ -1,9 +1,10 @@
+import {TokenIcon} from './TokenIcon.jsx';
 import EmptyState from './EmptyState.jsx';
 import React,{useState,useEffect,useId} from 'react';
 import {privateDesignPreview} from './previewMode.js';
 import './EarnPage.css';
 const products={'Growth Finance':[{id:'vista',name:'EarnVista',art:'safe',days:30,amount:55,reward:100},{id:'gain',name:'GainVista',art:'folder',days:365}],'NOVA Finance':[{id:'nova',name:'NOVA Growth',art:'crystal'},{id:'reserve',name:'NOVA Reserve',art:'safe'}]};
-function Coin(){return <span className="ef-coin" aria-hidden="true">₮</span>}
+function Coin(){return <TokenIcon className="ef-coin"/>}
 function Art({kind}){
  const uid=useId().replace(/:/g,'');const u=n=>'url(#'+uid+n+')';
  return <svg className="ef-art" viewBox="0 0 360 205" role="img" aria-label={kind==='safe'?'Glass safe with gold coin':kind==='folder'?'Gold finance folder':'Crystal collectible'}>

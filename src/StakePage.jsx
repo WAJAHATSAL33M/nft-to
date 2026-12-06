@@ -1,8 +1,9 @@
+import {TokenIcon} from './TokenIcon.jsx';
 import React,{useEffect,useState} from 'react';
 import EmptyState from './EmptyState.jsx';
 import {privateDesignPreview} from './previewMode.js';
 import './StakeReference.css';
-function Coin(){return <span className="sr-coin" aria-label="USDT">₮</span>}
+function Coin(){return <TokenIcon className="sr-coin"/>}
 const previewOrder={draw:'2026/12/06 00:58:33',order:'RLSZ0947869076',reserved:'2026/12/06 00:58:21',item:'Becoming_034232',price:'113.84'};
 function Clock(){const [now,setNow]=useState(()=>new Date());useEffect(()=>{const i=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(i)},[]);const formatted=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);return <div className="sr-clock">GMT+05:00 {formatted}</div>}
 function OrderArt(){return <svg viewBox="0 0 72 72" aria-label="Illustrative abstract gold sculpture" role="img"><defs><linearGradient id="sr-gold" x2="1" y2="1"><stop stopColor="#fff1cf"/><stop offset="1" stopColor="#b98954"/></linearGradient></defs><rect width="72" height="72" rx="6" fill="#e5d3bc"/><circle cx="36" cy="32" r="26" fill="none" stroke="#bba387"/><path d="M22 11l26 4 10 20-7 21-15 5-17-14-5-20z" fill="url(#sr-gold)" stroke="#fff3d8"/><path d="M35 13v44M18 32l35 1M25 37l7-5m9 0 8 5M36 31l-4 13h9" fill="none" stroke="#8d765d" strokeWidth="2"/></svg>}
